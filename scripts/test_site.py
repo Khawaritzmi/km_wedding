@@ -148,7 +148,7 @@ def run():
         assert pending[0].request.headers.get('referer') == base + '/'
         assert submitted['name'] == guests[0]['name'] and submitted['Jumlah_tamu'] == 2
         assert submitted['Kehadiran'] == 'Hadir' and guests[0]['name'] in submitted['_subject']
-        assert submitted['_url'] == 'https://khawaritzmi.github.io/km_wedding/'
+        assert submitted['_url'] == 'https://kmweddinginvitation.site/'
         assert token not in json.dumps(submitted)
         pending[0].fulfill(json={'success': 'true', 'message': 'Form successfully submitted.'})
         expect(page.locator('#attendance-status')).to_have_attribute('data-state', 'success')

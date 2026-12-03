@@ -1,5 +1,7 @@
 # Undangan Khawaritzmi & Mariani
 
+Undangan publik: **https://kmweddinginvitation.site/**. Gunakan alamat ini pada editor tamu saat membuat tautan personal. Pengaturan FormSubmit menggunakan domain publik yang sama.
+
 Situs undangan berbahasa Indonesia, responsif, tanpa Node.js atau framework. Nama lengkap mempelai sudah dipasang:
 
 - Khawaritzmi Abdallah Ahmad, S.Si., M.Eng.
