@@ -19,6 +19,8 @@ python scripts/preview.py
 
 Browser membuka **http://localhost:8000/**. Jangan membuka `public/index.html` langsung sebagai `file://`: pemuatan undangan personal memerlukan server HTTP.
 
+Gunakan **BUKA-UNDANGAN.cmd** atau `python scripts/preview.py` untuk menguji tombol Hadir secara lokal. Server preview ini meneruskan konfirmasi ke formulir publik yang sudah aktif, sehingga alamat localhost/port preview tidak memerlukan aktivasi tersendiri. Setelah memperbarui kode server preview, hentikan terminal lama dengan Ctrl+C, jalankan kembali, lalu muat ulang browser. Server HTTP statis generik tidak menyediakan penerusan ini. Untuk port lain, gunakan `python scripts/preview.py --port 8001`.
+
 Untuk mengelola tamu, buka **tools/guests.html** dengan klik ganda, lalu pilih **data/guests.csv**. Ada tepat **800 tamu contoh**, masing-masing dengan token acak 128-bit yang berbeda. Editor dapat mencari, mengubah nama dan batas jumlah tamu, menambah tamu, menyalin tautan, dan mengekspor seluruh tautan.
 
 ## Fitur
@@ -90,6 +92,8 @@ Selama mengirim, tombol dinonaktifkan untuk mencegah kiriman ganda. Pesan berhas
 
 GitHub Pages tetap tidak memerlukan database, server aplikasi, atau API key. Notifikasi memerlukan koneksi internet ke FormSubmit dan alamat penerima yang sudah aktif. Peta memerlukan akses internet ke Google Maps.
 
+Di GitHub Pages, permintaan dikirim langsung ke FormSubmit dengan alamat halaman tanpa parameter tamu sebagai referrer; ini diperlukan oleh FormSubmit dan tidak menyertakan token personal. Di server preview bawaan, hanya halaman lokal yang mendapat endpoint `/api/attendance`. Endpoint itu dibatasi ke origin localhost yang sama dan meneruskan hanya field kehadiran yang diizinkan, ke penerima serta URL formulir dari `config.js`. Kode server preview tidak ikut dipublikasikan ke GitHub Pages.
+
 Nomor dapat diubah pada `contact.phone` di `public/config.js`. `backend/schema.sql` dan `scripts/test_database.cjs` adalah berkas backend lama yang tidak digunakan dalam versi GitHub-only ini. Build tidak lagi menghasilkan SQL seed dan tidak memakai opsi `--live`.
 
 ## Hosting gratis di GitHub Pages
@@ -119,7 +123,10 @@ Workflow hanya menerbitkan `public/`; tidak menjalankan build tamu. Selalu jalan
 ```powershell
 python -m pip install --target .tools -r scripts/requirements-test.txt
 python scripts/test_site.py
+python scripts/test_preview.py
 ```
+
+Pengujian preview menggunakan layanan email tiruan untuk memverifikasi origin, validasi, penerima, URL formulir, serta penanganan kegagalan. Pengujian ini tidak mengirim email sungguhan.
 
 ## Referensi dan aset
 

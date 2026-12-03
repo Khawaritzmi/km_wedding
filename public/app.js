@@ -146,7 +146,8 @@
     attendanceStatus.textContent = 'Sedang mengirim konfirmasi kehadiran Anda…';
     delete attendanceStatus.dataset.state;
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(c.attendance.email)}`, {
+      const endpoint = window.WEDDING_PREVIEW_ATTENDANCE_ENDPOINT || `https://formsubmit.co/ajax/${encodeURIComponent(c.attendance.email)}`;
+      const response = await fetch(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         // FormSubmit requires an HTTP referrer. Override the page's no-referrer
         // policy for this request, keeping personal guest tokens out of the URL.
