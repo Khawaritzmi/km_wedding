@@ -2,8 +2,12 @@
 
 Situs undangan berbahasa Indonesia, responsif, tanpa Node.js atau framework. Nama lengkap mempelai sudah dipasang:
 
-- Khawaritzmi Abdallah Ahmad S.Si., M.Eng.
+- Khawaritzmi Abdallah Ahmad, S.Si., M.Eng.
 - Mariani, S.Si., M.Si.
+
+Tampilan menggunakan **dusty blue, biru muda, putih, dan emas**, dengan ilustrasi pasangan adat Bugis serta bingkai bunga asli dari pemilik. Nama panggilan mengikuti undangan cetak: **Khaiz & Ani**. Setiap bagian menampilkan bingkai dari empat arah, diikuti teks yang muncul bertahap. Animasi dinonaktifkan untuk pengunjung yang memilih reduced motion.
+
+Detail resepsi mengikuti undangan cetak: **Minggu, 24 Januari 2027, pukul 11.00–14.00 WITA**, di **UNHAS Hotel & Convention**, Jl. Perintis Kemerdekaan Km 10, Kampus UNHAS Tamalanrea, Kota Makassar. Informasi orang tua, keluarga yang mengundang, dan Q.S. Ar-Rum: 21 sudah dimasukkan. Acara akad contoh dihapus karena tidak tercantum pada sumber.
 
 ## Coba sekarang
 
@@ -20,12 +24,14 @@ Untuk mengelola tamu, buka **tools/guests.html** dengan klik ganda, lalu pilih *
 ## Fitur
 
 - Nama penerima personal melalui `?guest=TOKEN`; tidak menampilkan daftar tamu lain.
-- Nama lengkap mempelai, tanggal, hitung mundur, akad, resepsi, peta, dan unduhan kalender `.ics`.
-- Galeri dengan tampilan foto besar, tombol sebelumnya/selanjutnya, serta dukungan keyboard dan Escape.
-- Rekening Mariani langsung terlihat dan dapat disalin. Rekening awal **0000000000** adalah dummy, **jangan ditransfer**.
+- Nama lengkap mempelai dan orang tua, keluarga, resepsi, hitung mundur, peta, dan unduhan kalender `.ics`.
+- Galeri opsional dengan tampilan foto besar dan dukungan keyboard. Disembunyikan saat daftar foto kosong.
+- Halaman Wedding Gift menampilkan dua kartu BNI dengan nomor `XXXXXX`. Tombol salin rekening aktif otomatis setelah nomor asli diisi.
 - Nomor **082194905095** dengan tombol salin untuk mengirim ucapan dan konfirmasi melalui aplikasi pesan.
-- Situs sepenuhnya statis: tanpa database, Supabase, atau layanan formulir.
-- Tiga tema: sage, rose, midnight; font lokal, foto lokal, navigasi mobile, dukungan reduced motion.
+- Tombol **Hadir** mengirim konfirmasi di latar belakang melalui FormSubmit ke **abdallahkhawaritzmi@gmail.com**. Tamu tetap berada di undangan dan hanya melihat status konfirmasi.
+- Halaman lokasi menampilkan peta UNHAS Hotel & Convention. Peta dan tombol **Buka Google Maps** membuka petunjuk arah; pada ponsel, tautan menggunakan Google Maps bila aplikasinya tersedia dan diizinkan perangkat.
+- Situs tetap statis di GitHub Pages tanpa database atau Supabase. Pengiriman notifikasi ditangani FormSubmit.
+- Tema biru dan emas, font serta gambar lokal, bingkai animasi per bagian, navigasi aktif, dan dukungan reduced motion.
 - Musik opsional milik Anda, diputar hanya setelah tombol musik ditekan.
 - Alur deployment GitHub Pages yang hanya mengunggah folder `public`.
 
@@ -35,19 +41,24 @@ Edit **public/config.js**. Tidak perlu mengubah HTML atau JavaScript aplikasi:
 
 | Pengaturan | Fungsi |
 | --- | --- |
-| `theme` | `sage`, `rose`, atau `midnight` |
+| `theme` | `dusty-blue`; palet diatur melalui variabel dalam `styles.css` |
 | `couple` | Nama pendek dan nama lengkap |
-| `date`, `endDate` | Tanggal ISO dengan zona waktu, misalnya `2027-06-20T09:00:00+07:00` |
+| `date`, `endDate` | Awal dan akhir resepsi: `2027-01-24T11:00:00+08:00` dan `2027-01-24T14:00:00+08:00` |
 | `timeZone`, `timeZoneLabel` | Zona tampilan, misalnya `Asia/Jakarta`, `WIB` |
 | `events` | Jam, nama tempat, alamat, dan URL Google Maps tiap acara |
-| `heroPhoto`, `gallery` | Lokasi foto, deskripsi, dan keterangan |
+| `heroPhoto`, `frameImage` | Ilustrasi pasangan dan bingkai bunga PNG transparan |
+| `gallery` | Daftar foto opsional, kosong untuk menyembunyikan galeri |
+| `families` | Keluarga yang mengundang dan turut mengundang |
 | `photosAreSamples` | `false` sesudah memasukkan foto asli |
-| `bank` | Bank, nomor rekening sebagai **teks**, pemilik, dan `isDummy: false` |
+| `bankAccounts` | Dua rekening BNI: ubah `number: 'XXXXXX'` menjadi nomor asli sebagai **teks**, lalu periksa nama pemilik |
+| `attendance.email` | Alamat penerima notifikasi kehadiran melalui FormSubmit; perlu diaktifkan sebelum dibagikan |
+| `attendance.formUrl` | Alamat publik undangan untuk mengidentifikasi satu formulir yang sama dari preview dan tautan tamu personal |
+| `location` | URL peta yang ditampilkan dan tautan petunjuk arah Google Maps |
 | `music` | Berkas MP3, misalnya `assets/music.mp3`; kosong berarti tanpa musik |
-| `sample` | `false` setelah seluruh detail contoh diganti |
+| `sample` | `false` untuk detail acara asli |
 | `contact.phone` | Nomor telepon tujuan ucapan, sebagai teks |
 
-Taruh foto Anda di **public/assets/** (JPG/WebP, disarankan di bawah 500 KB per foto). Kemudian ganti jalurnya di `config.js`. Tiga foto awal hanya foto inspirasi dekorasi, **bukan foto mempelai**. Jangan memakai `/assets/...` dengan garis miring di awal, agar tetap berfungsi pada alamat proyek GitHub Pages seperti `/wedding/`.
+Taruh foto Anda di **public/assets/** lalu isi `gallery` di `config.js` bila ingin mengaktifkan galeri. Aset utama saat ini adalah `couple-blue-gold.png` dan `floral-frame-blue.png`, disalin dari gambar yang diberikan pemilik. Jangan memakai `/assets/...` dengan garis miring di awal, agar tetap berfungsi pada alamat proyek GitHub Pages seperti `/wedding/`.
 
 Warna, ukuran, dan tata letak lebih lanjut ada di **public/styles.css**. Semua warna utama memakai variabel CSS di bagian atas.
 
@@ -69,7 +80,15 @@ Daftar tamu asli bisa diisi nanti. Buka `tools/guests.html`, impor CSV, ubah ata
 
 ## Ucapan dan konfirmasi
 
-Tamu menyalin nomor **082194905095**, lalu mengirim pesan melalui aplikasi pesan mereka dengan menyertakan nama. Situs tidak menyimpan atau mengirim RSVP maupun ucapan. Tidak diperlukan akun database atau API key.
+Tamu dapat menyalin nomor **082194905095**, lalu mengirim pesan melalui aplikasi pesan mereka dengan menyertakan nama. Nomor yang sama tersedia di halaman Wedding Gift untuk konfirmasi transfer.
+
+Tombol **Hadir** mengirim nama, jumlah tamu, status Hadir, detail acara, dan waktu konfirmasi melalui permintaan HTTPS ke FormSubmit. FormSubmit meneruskan notifikasi ke **abdallahkhawaritzmi@gmail.com**. Untuk undangan personal, nama otomatis diambil dari JSON undangan, dan pilihan jumlah tamu mengikuti batas undangannya. Untuk tautan umum, tamu mengisi nama terlebih dahulu. Tidak ada aplikasi email, draf, ataupun tautan email yang ditampilkan kepada tamu.
+
+Selama mengirim, tombol dinonaktifkan untuk mencegah kiriman ganda. Pesan berhasil hanya muncul setelah layanan menerima permintaan dengan respons sukses; penolakan, respons aktivasi, gangguan jaringan, dan batas waktu menampilkan pesan gagal yang dapat dicoba kembali. Konfirmasi yang berhasil disimpan di browser agar memuat ulang undangan tidak mengirim ulang secara tidak sengaja. Penyimpanan browser bukan database tamu dan tidak mencegah kiriman ulang dari perangkat lain. Keberhasilan respons layanan tidak membuktikan email sudah masuk Inbox.
+
+**Aktivasi pemilik sebelum dibagikan:** pengiriman pertama memicu pesan aktivasi dari FormSubmit. Buka Inbox/Spam **abdallahkhawaritzmi@gmail.com**, lalu klik **Activate Form**. Setelah itu, kirim konfirmasi uji dan pastikan notifikasinya masuk. Lihat [panduan FormSubmit](https://formsubmit.co/) dan [dokumentasi AJAX](https://formsubmit.co/ajax-documentation). `attendance.formUrl` mengidentifikasi formulir tanpa menyertakan token tamu dan mengikuti [rekomendasi `_url` FormSubmit](https://formsubmit.co/help).
+
+GitHub Pages tetap tidak memerlukan database, server aplikasi, atau API key. Notifikasi memerlukan koneksi internet ke FormSubmit dan alamat penerima yang sudah aktif. Peta memerlukan akses internet ke Google Maps.
 
 Nomor dapat diubah pada `contact.phone` di `public/config.js`. `backend/schema.sql` dan `scripts/test_database.cjs` adalah berkas backend lama yang tidak digunakan dalam versi GitHub-only ini. Build tidak lagi menghasilkan SQL seed dan tidak memakai opsi `--live`.
 
@@ -85,12 +104,13 @@ Workflow hanya menerbitkan `public/`; tidak menjalankan build tamu. Selalu jalan
 
 ## Pemeriksaan sebelum membagikan
 
-- Ganti tanggal, akhir acara, jam, lokasi dan tautan peta; pastikan kalender benar.
-- Ganti foto inspirasi dengan foto Anda, kemudian nonaktifkan label contoh.
-- Verifikasi nomor rekening dan pemiliknya sebelum `isDummy: false`.
+- Periksa kembali tanggal, jam, lokasi, nama keluarga, dan tautan peta terhadap undangan cetak.
+- Tambahkan foto milik Anda pada `gallery` jika diperlukan.
+- Ganti kedua nomor `XXXXXX` di `bankAccounts` dengan nomor asli dan verifikasi nama pemiliknya.
 - Ganti nama contoh, bangun ulang JSON, dan ekspor tautan personal dari editor.
 - Uji satu undangan personal, satu tautan salah, tombol salin nomor telepon dan rekening, kalender, serta galeri pada ponsel.
 - Nomor kontak dan semua detail acara harus benar sebelum tautan dibagikan.
+- Aktifkan FormSubmit, uji tombol Hadir pada ponsel, dan pastikan notifikasi diterima. Pengujian browser lokal menggunakan respons layanan tiruan, menguji sukses/gagal dan kiriman ganda tanpa mengirim data tamu sungguhan.
 
 ## Pengujian pengembang
 
@@ -104,6 +124,8 @@ python scripts/test_site.py
 ## Referensi dan aset
 
 - [GitHub Pages: hosting situs statis](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
-- Foto dekorasi awal: [sumber gambar 1](https://images.unsplash.com/photo-1519741497674-611481863552), [sumber gambar 2](https://images.unsplash.com/photo-1519225421980-715cb0215aed), [sumber gambar 3](https://images.unsplash.com/photo-1523438885200-e635ba2c371e). Mengikuti [lisensi Unsplash](https://unsplash.com/license). Ganti dengan foto milik Anda sebelum membagikan.
+- Ilustrasi pasangan biru-emas dan bingkai bunga biru: gambar yang diberikan pemilik, disimpan lokal tanpa perubahan.
+- Foto dekorasi lama, tidak ditampilkan pada undangan saat ini: [sumber gambar 1](https://images.unsplash.com/photo-1519741497674-611481863552), [sumber gambar 2](https://images.unsplash.com/photo-1519225421980-715cb0215aed), [sumber gambar 3](https://images.unsplash.com/photo-1523438885200-e635ba2c371e). Mengikuti [lisensi Unsplash](https://unsplash.com/license).
 - Font: Cormorant Garamond dan DM Sans, disertakan lokal beserta lisensi OFL di `public/assets/fonts/`.
+- Logo Bank BNI: [Wikimedia Commons, karya Bank Negara Indonesia](https://commons.wikimedia.org/wiki/File:Bank_Negara_Indonesia_logo_(2004).svg), disimpan lokal sebagai `assets/bni-logo.svg`.
 - Ornamen botanical dan monogram berupa SVG lokal yang bisa diedit.

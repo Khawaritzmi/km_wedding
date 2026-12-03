@@ -3,6 +3,7 @@ import csv
 import json
 import sys
 import threading
+from urllib.parse import urlparse, parse_qs
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,9 +17,17 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path.startswith('/wedding/'):
-            self.path = self.path[len('/wedding'):]
+        for prefix in ['/wedding', '/km_wedding']:
+            if self.path.startswith(prefix + '/'):
+                self.path = self.path[len(prefix):]
+                break
         super().do_GET()
+
+def open_invitation(page):
+    page.locator('#open-invitation').click()
+    expect(page.locator('html')).to_have_attribute('data-invitation', 'open')
+    expect(page.locator('.invitation-nav')).to_be_visible()
+    page.wait_for_function('Math.abs(document.querySelector("#mempelai").getBoundingClientRect().top) < 2')
 
 def run():
     with (ROOT / 'data/guests.csv').open(encoding='utf-8-sig', newline='') as f:
@@ -42,38 +51,118 @@ def run():
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base)
         expect(page.locator('#copy-phone')).to_be_enabled()
-        expect(page.locator('#groom-full')).to_have_text('Khawaritzmi Abdallah Ahmad S.Si., M.Eng.')
+        expect(page.locator('#groom-full')).to_have_text('Khawaritzmi Abdallah Ahmad, S.Si., M.Eng.')
         expect(page.locator('#bride-full')).to_have_text('Mariani, S.Si., M.Si.')
         page.evaluate('document.fonts.ready')
-        page.locator('#gallery').scroll_into_view_if_needed()
+        expect(page.locator('#mempelai')).to_be_hidden()
+        expect(page.locator('#acara')).to_be_hidden()
+        expect(page.locator('#ucapan')).to_be_hidden()
+        expect(page.locator('.invitation-nav')).to_be_hidden()
+        expect(page.locator('#open-invitation')).to_have_attribute('aria-expanded', 'false')
+        page.wait_for_function('document.querySelector("#home").classList.contains("in-view") && document.querySelector("#home .frame-br").getAnimations().every(a => a.playState === "finished")')
+        page.screenshot(path=str(results / 'desktop-cover-closed.png'), full_page=True)
+        assert page.locator('#hero-photo').bounding_box()['height'] >= 440
+        open_invitation(page)
+        expect(page.locator('#open-invitation')).to_have_attribute('aria-expanded', 'true')
+        expect(page.locator('#couple-title')).to_be_focused()
+        print('PASS: cover-only first visit, larger couple, button unlock and keyboard focus')
+        page.locator('.closing-couple').scroll_into_view_if_needed()
         page.wait_for_function('Array.from(document.images).filter(i => i.getAttribute("src")).every(i => i.complete && i.naturalWidth > 0)')
         page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
         assert page.evaluate('Array.from(document.images).filter(i => i.getAttribute("src")).every(i => i.complete && i.naturalWidth > 0)')
+        page.wait_for_function('document.querySelector("#home").classList.contains("in-view") && document.querySelector("#home .frame-br").getAnimations().every(a => a.playState === "finished")')
+        page.emulate_media(reduced_motion='reduce')
         page.screenshot(path=str(results / 'desktop.png'), full_page=True)
         page.screenshot(path=str(results / 'desktop-hero.png'))
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         print('PASS: desktop render, exact names, bundled assets, no overflow')
-        page.locator('#copy-account').click()
-        expect(page.locator('#toast')).to_contain_text('dummy disalin')
-        assert page.evaluate('navigator.clipboard.readText()') == '0000000000'
+        expect(page.locator('#hadiah')).to_be_visible()
+        expect(page.locator('.bank-logo')).to_have_count(2)
+        expect(page.locator('.bank-number')).to_have_text(['XXXXXX', 'XXXXXX'])
+        expect(page.locator('#copy-account-0')).to_be_disabled()
+        expect(page.locator('#copy-account-1')).to_be_disabled()
+        expect(page.locator('#gift-contact-phone')).to_have_text('082194905095')
+        page.locator('#copy-gift-phone').click()
+        assert page.evaluate('navigator.clipboard.readText()') == '082194905095'
+        expect(page.locator('#venue-map')).to_have_attribute('src', 'https://www.google.com/maps?q=UNHAS+Hotel+%26+Convention+Makassar&z=16&output=embed')
+        destination = parse_qs(urlparse(page.locator('#directions-link').get_attribute('href')).query)
+        assert destination['api'] == ['1'] and destination['dir_action'] == ['navigate']
+        assert destination['destination'] == ['UNHAS Hotel & Convention Makassar']
+        assert destination['destination_place_id'] == ['ChIJKRZ525T9vi0RV7I8Kqf9_iw']
+        expect(page.locator('#galeri')).to_be_hidden()
+        expect(page.locator('.event-card')).to_have_count(1)
+        expect(page.locator('.event-time')).to_have_text('11.00 – 14.00 WITA')
+        expect(page.locator('#bride-parents')).to_contain_text('Almh. St. Rabiah')
+        expect(page.locator('#bride-hosts')).to_contain_text('Junaedah')
         with page.expect_download() as event:
             page.locator('#calendar-button').click()
         data = Path(event.value.path()).read_text(encoding='utf-8')
-        assert 'DTSTART:20270123T010000Z' in data and 'DTEND:20270123T060000Z' in data
-        assert '(CONTOH)' in data and 'BEGIN:VEVENT' in data
-        print('PASS: clipboard and timezone-correct calendar download')
-        page.locator('.gallery-item').first.click()
-        expect(page.locator('#lightbox')).to_be_visible()
-        page.keyboard.press('ArrowRight')
-        expect(page.locator('#lightbox-caption')).to_have_text('Merayakan kebersamaan')
-        page.keyboard.press('Escape')
-        expect(page.locator('#lightbox')).not_to_be_visible()
-        print('PASS: gallery dialog, keyboard navigation, Escape')
+        assert 'DTSTART:20270124T030000Z' in data and 'DTEND:20270124T060000Z' in data
+        assert '(CONTOH)' not in data and 'BEGIN:VEVENT' in data
+        assert 'UNHAS HOTEL & CONVENTION' in data
+        print('PASS: printed details, calendar, UNHAS Maps links, two BNI placeholders and gift confirmation phone')
+        page.emulate_media(reduced_motion='no-preference')
+        page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+        page.wait_for_function('!document.querySelector("#acara").classList.contains("in-view")')
+        page.locator('.invitation-nav a[href="#acara"]').click()
+        expect(page.locator('#acara')).to_have_class('scene event-section in-view')
+        page.wait_for_function('document.querySelector("#acara .frame-br").getAnimations().every(a => a.playState === "finished")')
+        expect(page.locator('.invitation-nav a[href="#acara"]')).to_have_attribute('aria-current', 'location')
+        assert page.locator('#acara .frame-piece').count() == 4
+        page.screenshot(path=str(results / 'desktop-event.png'))
+        page.emulate_media(reduced_motion='reduce')
+        print('PASS: four-part frame entrance, section navigation, active navigation, reduced motion')
+        # A small wheel gesture settles on the next page, and back again.
+        page.set_viewport_size({'width': 1440, 'height': 1600})
+        page.locator('.invitation-nav a[href="#acara"]').click()
+        page.wait_for_function('Math.abs(document.querySelector("#acara").getBoundingClientRect().top) < 2')
+        page.mouse.move(1200, 600)
+        page.mouse.wheel(0, 100)
+        page.wait_for_function('Math.abs(document.querySelector("#lokasi").getBoundingClientRect().top) < 2')
+        page.wait_for_timeout(300)  # Separate deliberate gestures from wheel momentum.
+        page.mouse.wheel(0, -100)
+        page.wait_for_function('Math.abs(document.querySelector("#acara").getBoundingClientRect().top) < 2')
+        page.set_viewport_size({'width': 1440, 'height': 1000})
+        print('PASS: CSS page snapping for small forward and backward scroll gestures')
         token = guests[0]['token']
         page.goto(f'{base}/?guest={token}')
         expect(page.locator('#guest-name')).to_have_text(guests[0]['name'])
         assert guests[1]['name'] not in page.locator('body').inner_text()
         expect(page.locator('#contact-phone')).to_have_text('082194905095')
+        open_invitation(page)
+        expect(page.locator('#attendance-name')).to_have_value(guests[0]['name'])
+        expect(page.locator('#attendance-party option')).to_have_count(int(guests[0]['max_party']))
+        # Isolate the email provider: no acceptance test sends real guest data.
+        endpoint = 'https://formsubmit.co/ajax/**'
+        pending = []
+        page.route(endpoint, lambda route: pending.append(route))
+        page.locator('#attendance-party').select_option('2')
+        page.locator('#attend-button').click()
+        expect(page.locator('#attend-button')).to_have_text('Mengirim…')
+        expect(page.locator('#attend-button')).to_be_disabled()
+        page.locator('#attendance-form').evaluate('form => { form.requestSubmit(); form.requestSubmit(); }')
+        assert len(pending) == 1
+        submitted = pending[0].request.post_data_json
+        assert pending[0].request.method == 'POST'
+        assert 'abdallahkhawaritzmi%40gmail.com' in pending[0].request.url
+        assert pending[0].request.headers.get('referer') == base + '/'
+        assert submitted['name'] == guests[0]['name'] and submitted['Jumlah_tamu'] == 2
+        assert submitted['Kehadiran'] == 'Hadir' and guests[0]['name'] in submitted['_subject']
+        assert submitted['_url'] == 'https://khawaritzmi.github.io/km_wedding/'
+        assert token not in json.dumps(submitted)
+        pending[0].fulfill(json={'success': 'true', 'message': 'Form successfully submitted.'})
+        expect(page.locator('#attendance-status')).to_have_attribute('data-state', 'success')
+        expect(page.locator('#attend-button')).to_have_text('Sudah dikonfirmasi')
+        assert 'email' not in page.locator('#ucapan').inner_text().lower()
+        assert page.locator('a[href^="mailto:"]').count() == 0
+        page.reload()
+        expect(page.locator('#guest-name')).to_have_text(guests[0]['name'])
+        open_invitation(page)
+        expect(page.locator('#attendance-party')).to_have_value('2')
+        expect(page.locator('#attend-button')).to_be_disabled()
+        assert len(pending) == 1
+        page.unroute(endpoint)
+        print('PASS: background RSVP, correct payload, pending state, duplicate prevention and saved confirmation')
         page.locator('#copy-phone').click()
         expect(page.locator('#toast')).to_have_text('Nomor telepon berhasil disalin.')
         assert page.evaluate('navigator.clipboard.readText()') == '082194905095'
@@ -86,15 +175,141 @@ def run():
         print('PASS: invalid and nonexistent guest links rejected')
         page.goto(f'{base}/wedding/?guest={token}')
         expect(page.locator('#guest-name')).to_have_text(guests[0]['name'])
+        open_invitation(page)
+        expect(page.locator('#venue-map')).to_have_attribute('src', 'https://www.google.com/maps?q=UNHAS+Hotel+%26+Convention+Makassar&z=16&output=embed')
+        assert page.locator('.bank-logo').first.evaluate('img => img.src.includes("/wedding/assets/bni-logo.svg")')
+        page.goto(f'{base}/km_wedding/?guest={token}')
+        expect(page.locator('#guest-name')).to_have_text(guests[0]['name'])
+        open_invitation(page)
+        assert page.locator('.bank-logo').first.evaluate('img => img.src.includes("/km_wedding/assets/bni-logo.svg")')
         print('PASS: GitHub Pages repository subpath')
+        generic = context.new_page()
+        generic.goto(base)
+        open_invitation(generic)
+        generic.locator('#attend-button').click()
+        assert not generic.locator('#attendance-name').evaluate('el => el.validity.valid')
+        expect(generic.locator('#attendance-status')).to_be_empty()
+        generic.locator('#attendance-name').fill('Bapak Ahmad & Ibu "Sari"')
+        generic.locator('#attendance-party').select_option('3')
+        for status, body in [
+            (200, '{"success":"false","message":"This form needs Activation."}'),
+            (200, '{"success":"true","message":"Please activate this form."}'),
+            (503, '{"success":"true"}'),
+            (200, '{"message":"Not accepted"}'),
+            (200, 'Invalid JSON')
+        ]:
+            def reject(route, _request, status=status, body=body):
+                route.fulfill(status=status, content_type='application/json', body=body)
+            generic.route(endpoint, reject)
+            generic.locator('#attend-button').click()
+            expect(generic.locator('#attendance-status')).to_have_attribute('data-state', 'error')
+            expect(generic.locator('#attend-button')).to_be_enabled()
+            generic.unroute(endpoint, reject)
+        def offline(route):
+            route.abort('failed')
+        generic.route(endpoint, offline)
+        generic.locator('#attend-button').click()
+        expect(generic.locator('#attendance-status')).to_have_attribute('data-state', 'error')
+        expect(generic.locator('#attend-button')).to_be_enabled()
+        generic.unroute(endpoint, offline)
+        submitted = []
+        def accept(route):
+            submitted.append(route.request.post_data_json)
+            route.fulfill(json={'success': True})
+        generic.route(endpoint, accept)
+        generic.locator('#attend-button').click()
+        expect(generic.locator('#attendance-status')).to_have_attribute('data-state', 'success')
+        assert submitted[0]['name'] == 'Bapak Ahmad & Ibu "Sari"'
+        assert submitted[0]['Jumlah_tamu'] == 3
+        generic.close()
+        print('PASS: name validation, special characters, activation/server/network errors, truthful feedback and retry')
         for width in [320, 375, 390, 768, 1024]:
             page.set_viewport_size({'width': width, 'height': 844})
             page.goto(base)
             expect(page.locator('#copy-phone')).to_be_enabled()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), f'Overflow at {width}'
             if width == 390:
+                page.wait_for_function('[...document.querySelectorAll("#home .frame-piece")].every(img => img.complete && img.naturalWidth > 0)')
+                page.evaluate('Promise.all([...document.querySelectorAll("#home .frame-piece")].map(img => img.decode()))')
+                page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+                page.screenshot(path=str(results / 'mobile-cover.png'), full_page=True)
+                assert page.locator('#hero-photo').bounding_box()['height'] >= 365
+                open_invitation(page)
                 page.screenshot(path=str(results / 'mobile.png'), full_page=True)
+                for section in ['mempelai', 'acara', 'lokasi', 'keluarga', 'doa', 'hadiah', 'ucapan']:
+                    page.locator('#' + section).scroll_into_view_if_needed()
+                    page.locator('#' + section).screenshot(path=str(results / ('mobile-' + section + '.png')))
+        # Text still fits when the guest has a long name, and without animation APIs.
+        page.set_viewport_size({'width': 320, 'height': 700})
+        page.goto(base)
+        page.locator('#guest-name').evaluate('(el) => el.textContent = "Bapak Dr. Muhammad Abdallah beserta Ibu dan Keluarga Besar"')
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        page.locator('#open-invitation').click()
+        expect(page.locator('#couple-title')).to_be_focused()
+        no_observer = context.new_page()
+        no_observer.add_init_script('delete window.IntersectionObserver')
+        no_observer.goto(base)
+        assert no_observer.locator('#home .frame-piece').count() == 4
+        expect(no_observer.locator('#open-invitation')).to_have_css('opacity', '1')
+        no_observer.close()
+        # Fresh visits, including old hash links, remain on the cover until opened.
+        page.goto(base + '/?fresh=1#acara')
+        expect(page.locator('#acara')).to_be_hidden()
+        assert page.evaluate('window.scrollY') == 0
+        page.reload()
+        expect(page.locator('#mempelai')).to_be_hidden()
+        # Existing optional gallery and gift controls still work when configured.
+        optional = context.new_page()
+        config_source = (ROOT / 'public/config.js').read_text(encoding='utf-8')
+        gallery_fixture = [
+            {'src': 'assets/couple-blue-gold.png', 'alt': 'Ilustrasi pasangan', 'caption': 'Hari bahagia'},
+            {'src': 'assets/floral-frame-blue.png', 'alt': 'Bingkai bunga biru', 'caption': 'Bunga biru'}
+        ]
+        config_source += '\nwindow.WEDDING.gallery = ' + json.dumps(gallery_fixture) + ';\nwindow.WEDDING.bankAccounts[0].number = "0000000000";'
+        optional.route('**/config.js', lambda route: route.fulfill(content_type='text/javascript', body=config_source))
+        optional.goto(base)
+        open_invitation(optional)
+        expect(optional.locator('#galeri')).to_be_visible()
+        expect(optional.locator('#hadiah')).to_be_visible()
+        optional.locator('.gallery-item').first.click()
+        expect(optional.locator('#lightbox')).to_be_visible()
+        optional.keyboard.press('ArrowRight')
+        expect(optional.locator('#lightbox-caption')).to_have_text('Bunga biru')
+        optional.keyboard.press('Escape')
+        expect(optional.locator('#lightbox')).not_to_be_visible()
+        optional.locator('#copy-account-0').click()
+        expect(optional.locator('#toast')).to_contain_text('berhasil disalin')
+        assert optional.evaluate('navigator.clipboard.readText()') == '0000000000'
+        optional.close()
+        print('PASS: optional gallery keyboard navigation and gift copy control')
         print('PASS: responsive layout at 320, 375, 390, 768, 1024 pixels')
+        # Real browser touch input: turn at an edge, scroll freely within a long page.
+        touch_context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, reduced_motion='reduce')
+        touch_page = touch_context.new_page()
+        touch_page.on('pageerror', lambda error: errors.append(str(error)))
+        touch_page.goto(base)
+        open_invitation(touch_page)
+        touch_page.locator('.invitation-nav a[href="#keluarga"]').click()
+        touch_page.evaluate('window.scrollTo({top:document.querySelector("#keluarga").offsetTop+document.querySelector("#keluarga").offsetHeight-innerHeight,behavior:"instant"})')
+        touch_page.wait_for_function('Math.abs(document.querySelector("#keluarga").getBoundingClientRect().bottom - innerHeight) < 2')
+        cdp = touch_context.new_cdp_session(touch_page)
+        def swipe_up():
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 200, 'y': 600}]})
+            for y in [580, 560, 540, 520]:
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': 200, 'y': y}]})
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        swipe_up()
+        touch_page.wait_for_timeout(900)  # Let native momentum finish before checking the landing.
+        assert abs(touch_page.locator('#doa').bounding_box()['y']) < 2
+        touch_page.locator('.invitation-nav a[href="#keluarga"]').click()
+        swipe_up()
+        touch_page.wait_for_timeout(900)
+        bounds = touch_page.locator('#keluarga').bounding_box()
+        assert bounds['y'] < 0 and bounds['y'] + bounds['height'] >= 843
+        touch_page.locator('.family-signoff').scroll_into_view_if_needed()
+        expect(touch_page.locator('.family-signoff')).to_be_in_viewport()
+        touch_context.close()
+        print('PASS: touch page turns and complete reading of long sections')
         # Editor works as a local file and preserves tokens when editing names.
         editor = context.new_page()
         editor.on('pageerror', lambda error: errors.append(str(error)))

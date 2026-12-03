@@ -4,6 +4,10 @@
   const c = window.WEDDING;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
+  // A fresh visit always opens on the cover; the button unlocks the other pages.
+  history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo({ top: 0, behavior: 'instant' });
   const setText = (s, value) => $$(s).forEach(el => { el.textContent = value; });
   const token = new URLSearchParams(location.search).get('guest') || '';
   const validToken = /^[a-f0-9]{32}$/.test(token);
@@ -18,26 +22,41 @@
   function download(filename, content, type) { const url = URL.createObjectURL(new Blob([content], { type })); const a = make('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
   function imageFallback(img) { img.addEventListener('error', () => { const fallback = make('div', 'image-fallback', 'Foto akan segera hadir'); img.replaceWith(fallback); }, { once: true }); }
   function formatDate(options) { return new Intl.DateTimeFormat('id-ID', { timeZone: c.timeZone, ...options }).format(new Date(c.date)); }
-  document.documentElement.dataset.theme = ['sage','rose','midnight'].includes(c.theme) ? c.theme : 'sage';
+  document.documentElement.dataset.theme = 'dusty-blue';
   document.title = `${c.couple.groomShort} & ${c.couple.brideShort} — Undangan Pernikahan`;
   setText('[data-groom-short]', c.couple.groomShort); setText('[data-bride-short]', c.couple.brideShort);
   setText('#groom-full', c.couple.groom); setText('#bride-full', c.couple.bride);
+  setText('#groom-parents', c.couple.groomParents); setText('#bride-parents', c.couple.brideParents);
   setText('.date-day', formatDate({ day: '2-digit' }));
   setText('.date-month', formatDate({ month: 'long', year: 'numeric' }).toUpperCase());
-  setText('.date-weekday', formatDate({ weekday: 'long' }) + ' · ' + c.timeZoneLabel);
-  setText('.monogram i', formatDate({ day: '2-digit', month: '2-digit', year: '2-digit' }).replaceAll('/', ' · '));
+  setText('.date-weekday', formatDate({ weekday: 'long' }));
+  setText('.cover-date', formatDate({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+  setText('.keepsake-date', formatDate({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase());
+  setText('.keepsake-venue', c.events[0].venue + ' · Makassar');
   setText('.footer-year', formatDate({ year: 'numeric' }));
-  $('#sample-notice').hidden = !c.sample;
   $('#hero-photo').src = safeUrl(c.heroPhoto);
-  $('#hero-photo').alt = c.photosAreSamples ? 'Foto inspirasi dekorasi pernikahan, bukan foto mempelai' : `Foto ${c.couple.groomShort} dan ${c.couple.brideShort}`;
+  $('#hero-photo').alt = `Ilustrasi ${c.couple.groomShort} dan ${c.couple.brideShort} dengan busana adat Bugis biru dan emas`;
   imageFallback($('#hero-photo'));
   $('#gallery-note').textContent = c.photosAreSamples ? 'Foto inspirasi · akan diganti dengan foto kami.' : 'Kenangan yang akan selalu kami simpan.';
-  c.events.forEach((event, index) => {
+  c.events.forEach(event => {
     const card = make('article', 'event-card');
-    card.append(make('span', 'event-number', `0${index + 1}`), make('span','small-label', index === 0 ? 'JANJI SUCI' : 'RAYAKAN BERSAMA'), make('h3','',event.title), make('p','event-date',formatDate({ weekday:'long', day:'numeric',month:'long',year:'numeric' })), make('p','event-time',event.time));
-    const place = make('div','event-location'); const link = make('a','text-link','Petunjuk arah');
-    link.href = safeUrl(event.mapUrl); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.append(make('span','','↗'));
+    card.append(make('h3','',event.title), make('p','event-time',event.time));
+    const place = make('div','event-location'); const link = make('a','button primary map-link','Lihat lokasi acara');
+    link.href = safeUrl(event.mapUrl); link.target = '_blank'; link.rel = 'noopener noreferrer';
     place.append(make('strong','',event.venue),make('p','',event.address),link);card.append(place);$('#events').append(card);
+  });
+  $('#venue-map').src = safeUrl(c.location.embedUrl);
+  $('#directions-link').href = safeUrl(c.location.directionsUrl);
+  $('#map-preview-link').href = safeUrl(c.location.directionsUrl);
+  setText('#location-name', c.events[0].venue);
+  setText('#location-address', c.events[0].address);
+  for (const side of ['groom', 'bride']) {
+    c.families[side].forEach(name => $(`#${side}-hosts`).append(make('p', '', name)));
+  }
+  c.families.additional.forEach(host => {
+    const line = make('p', '', host.name);
+    if (host.detail) line.append(make('small', '', host.detail));
+    $('#additional-hosts').append(line);
   });
   function tick() {
     let remaining = Math.max(0, Math.floor((new Date(c.date).getTime() - Date.now()) / 1000));
@@ -53,17 +72,114 @@
     const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KM Wedding//ID','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:km-wedding-${utc(c.date)}@invitation.local`,`DTSTAMP:${utc(new Date())}`,`DTSTART:${utc(c.date)}`,`DTEND:${utc(c.endDate)}`,`SUMMARY:${esc(`Pernikahan ${c.couple.groomShort} & ${c.couple.brideShort}${c.sample ? ' (CONTOH)' : ''}`)}`,`LOCATION:${esc(c.events[0].venue+', '+c.events[0].address)}`,`DESCRIPTION:${esc(c.sample ? 'Acara contoh. Konfirmasikan tanggal dan lokasi dengan mempelai.' : 'Kami menantikan kehadiran dan doa Anda.')}`,'END:VEVENT','END:VCALENDAR'];
     download('pernikahan-khawaritzmi-mariani.ics',lines.map(fold).join('\r\n')+'\r\n','text/calendar;charset=utf-8'); notify(c.sample ? 'Kalender contoh diunduh.' : 'Undangan kalender diunduh.');
   });
-  c.gallery.forEach((photo,index) => { const button = make('button','gallery-item'); button.type='button'; button.setAttribute('aria-label',`Lihat foto: ${photo.caption}`); const img=make('img'); img.src=safeUrl(photo.src); img.alt=photo.alt;img.loading='lazy';imageFallback(img);const caption=make('span','',photo.caption);caption.append(make('i','',`0${index+1} ↗`));button.append(img,caption);button.addEventListener('click',()=>openPhoto(index));$('#gallery').append(button); });
+  $('#galeri').hidden = !c.gallery.length;
+  c.gallery.forEach((photo,index) => { const button = make('button','gallery-item'); button.type='button'; button.setAttribute('aria-label',`Lihat foto: ${photo.caption}`); const img=make('img'); img.src=safeUrl(photo.src); img.alt=photo.alt;img.loading='lazy';imageFallback(img);const caption=make('span','',photo.caption);button.append(img,caption);button.addEventListener('click',()=>openPhoto(index));$('#gallery').append(button); });
   const lightbox=$('#lightbox');
   function openPhoto(index) { galleryIndex=(index+c.gallery.length)%c.gallery.length;const photo=c.gallery[galleryIndex];$('#lightbox-image').src=safeUrl(photo.src);$('#lightbox-image').alt=photo.alt;$('#lightbox-caption').textContent=photo.caption;if(!lightbox.open){lightbox.showModal();document.body.style.overflow='hidden';} }
   $('.lightbox-close').addEventListener('click',()=>lightbox.close());$('.lightbox-prev').addEventListener('click',()=>openPhoto(galleryIndex-1));$('.lightbox-next').addEventListener('click',()=>openPhoto(galleryIndex+1));lightbox.addEventListener('close',()=>{document.body.style.overflow='';});lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close();});lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openPhoto(galleryIndex-1);if(e.key==='ArrowRight')openPhoto(galleryIndex+1);});
-  setText('#bank-name',c.bank.name);setText('#bank-number',c.bank.number);setText('#bank-holder',c.bank.holder);$('#bank-warning').hidden=!c.bank.isDummy;
-  $('#copy-account').addEventListener('click',async()=>{try{notify(await copy(c.bank.number) ? (c.bank.isDummy?'Nomor dummy disalin — jangan transfer.':'Nomor rekening berhasil disalin.'):'Tidak dapat menyalin. Silakan salin nomor secara manual.');}catch{notify('Silakan salin nomor rekening secara manual.');}});
+  c.bankAccounts.forEach((account, index) => {
+    const card = make('article', 'bank-card reveal');
+    const logo = make('img', 'bank-logo'); logo.src = safeUrl(account.logo); logo.alt = `Logo Bank ${account.name}`; logo.width = 120; logo.height = 35;
+    const number = make('strong', 'bank-number', account.number);
+    const holder = make('p', 'bank-holder', `Atas nama ${account.holder}`);
+    const button = make('button', 'button outline', 'Salin rekening'); button.type = 'button'; button.id = `copy-account-${index}`;
+    button.setAttribute('aria-label', `Salin rekening ${account.name} ${account.holder}`);
+    button.disabled = !/^\d{6,30}$/.test(account.number);
+    button.addEventListener('click', async () => {
+      try { notify(await copy(account.number) ? 'Nomor rekening berhasil disalin.' : 'Silakan salin nomor rekening secara manual.'); }
+      catch { notify('Silakan salin nomor rekening secara manual.'); }
+    });
+    card.append(logo, number, holder, button); $('#gift-accounts').append(card);
+  });
+  $('#bank-warning').hidden = c.bankAccounts.every(account => /^\d{6,30}$/.test(account.number));
   if(c.music){const audio=new Audio(safeUrl(c.music));audio.loop=true;const button=$('#music-toggle');button.hidden=false;button.addEventListener('click',async()=>{try{if(audio.paused){await audio.play();button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Jeda musik');}else{audio.pause();button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Putar musik');}}catch{notify('Musik belum dapat diputar.');}});}
   setText('#contact-phone', c.contact.phone);
+  setText('#gift-contact-phone', c.contact.phone);
+  $('#copy-gift-phone').addEventListener('click', async () => {
+    try { notify(await copy(c.contact.phone) ? 'Nomor WhatsApp berhasil disalin.' : 'Silakan salin nomor WhatsApp secara manual.'); }
+    catch { notify('Silakan salin nomor WhatsApp secara manual.'); }
+  });
   $('#copy-phone').addEventListener('click', async () => {
     try { notify(await copy(c.contact.phone) ? 'Nomor telepon berhasil disalin.' : 'Silakan salin nomor telepon secara manual.'); }
     catch { notify('Silakan salin nomor telepon secara manual.'); }
+  });
+  const attendanceName = $('#attendance-name'), attendanceParty = $('#attendance-party');
+  const attendanceButton = $('#attend-button'), attendanceStatus = $('#attendance-status');
+  let partyLimit = 10, sendingAttendance = false;
+  function setPartyLimit(limit) {
+    attendanceParty.replaceChildren(); partyLimit = limit;
+    for (let count = 1; count <= limit; count++) {
+      const option = make('option', '', `${count} orang`); option.value = count;
+      attendanceParty.append(option);
+    }
+  }
+  setPartyLimit(10);
+  function receiptKey() {
+    return `km-attendance:${c.date}:${token || attendanceName.value.trim().toLocaleLowerCase('id-ID')}`;
+  }
+  function restoreAttendance(restoreSavedParty = false) {
+    if (sendingAttendance) return;
+    let receipt;
+    try { receipt = JSON.parse(localStorage.getItem(receiptKey())); } catch { /* Storage is optional. */ }
+    if (restoreSavedParty && receipt && receipt.name === attendanceName.value.trim() && Number.isInteger(receipt.party) && receipt.party >= 1 && receipt.party <= partyLimit) {
+      attendanceParty.value = String(receipt.party);
+    }
+    const confirmed = receipt && receipt.name === attendanceName.value.trim() && String(receipt.party) === attendanceParty.value;
+    attendanceStatus.textContent = confirmed ? 'Terima kasih! Kehadiran Anda sudah dikonfirmasi.' : '';
+    if (confirmed) attendanceStatus.dataset.state = 'success'; else delete attendanceStatus.dataset.state;
+    attendanceButton.textContent = confirmed ? 'Sudah dikonfirmasi' : 'Hadir';
+    attendanceButton.disabled = Boolean(confirmed);
+  }
+  attendanceName.addEventListener('input', () => restoreAttendance());
+  attendanceParty.addEventListener('change', () => restoreAttendance());
+  $('#attendance-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (sendingAttendance || attendanceButton.disabled) return;
+    const name = attendanceName.value.trim();
+    if (!name) { attendanceName.value = ''; attendanceName.reportValidity(); return; }
+    const party = Number(attendanceParty.value);
+    if (!Number.isInteger(party) || party < 1 || party > partyLimit) return;
+    sendingAttendance = true;
+    attendanceButton.disabled = true; attendanceButton.textContent = 'Mengirim…';
+    attendanceName.readOnly = true; attendanceParty.disabled = true;
+    $('#attendance-form').setAttribute('aria-busy', 'true');
+    attendanceStatus.textContent = 'Sedang mengirim konfirmasi kehadiran Anda…';
+    delete attendanceStatus.dataset.state;
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(c.attendance.email)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        // FormSubmit requires an HTTP referrer. Override the page's no-referrer
+        // policy for this request, keeping personal guest tokens out of the URL.
+        referrer: location.origin + location.pathname,
+        referrerPolicy: 'no-referrer-when-downgrade',
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          name, Kehadiran: 'Hadir', Jumlah_tamu: party,
+          Acara: `${c.couple.groomShort} & ${c.couple.brideShort}`,
+          Tanggal: formatDate({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+          Waktu: c.events[0].time, Tempat: c.events[0].venue, Alamat: c.events[0].address,
+          Waktu_konfirmasi: new Date().toISOString(),
+          _subject: `Hadir — ${name} — Pernikahan ${c.couple.groomShort} & ${c.couple.brideShort}`,
+          _template: 'table', _captcha: 'false',
+          _url: c.attendance.formUrl || location.origin + location.pathname
+        })
+      });
+      const result = await response.json();
+      if (!response.ok || ![true, 'true'].includes(result.success) || /activat|verif|confirm your email/i.test(result.message || '')) {
+        throw new Error('Confirmation not accepted');
+      }
+      // Save only after acceptance. A reload cannot accidentally send the same RSVP again.
+      try { localStorage.setItem(receiptKey(), JSON.stringify({ name, party })); } catch { /* Sending works without local storage. */ }
+      attendanceStatus.textContent = 'Terima kasih! Kehadiran Anda sudah dikonfirmasi.';
+      attendanceStatus.dataset.state = 'success'; attendanceButton.textContent = 'Sudah dikonfirmasi';
+    } catch {
+      attendanceButton.disabled = false; attendanceButton.textContent = 'Hadir';
+      attendanceStatus.dataset.state = 'error';
+      attendanceStatus.textContent = 'Konfirmasi belum dapat dikirim. Silakan coba lagi atau hubungi nomor WhatsApp di atas.';
+    } finally {
+      sendingAttendance = false; attendanceName.readOnly = false; attendanceParty.disabled = false;
+      $('#attendance-form').removeAttribute('aria-busy');
+    }
   });
   async function loadGuest() {
     if (!token) return;
@@ -73,6 +189,9 @@
       if (!response.ok) throw new Error('Not found');
       const guest = await response.json();
       if (!guest || typeof guest.name !== 'string' || !guest.name.trim()) throw new Error('Invalid invitation');
+      attendanceName.value = guest.name;
+      setPartyLimit(Math.min(10, Math.max(1, Math.floor(Number(guest.max_party) || 1))));
+      restoreAttendance(true);
       $('#guest-name').textContent = guest.name;
       $('#guest-note').textContent = 'Undangan ini kami persembahkan khusus untuk Anda.';
     } catch {
@@ -81,4 +200,148 @@
     }
   }
   loadGuest();
+
+  // Keep source artwork intact: each image reveals one quarter of the same frame.
+  const scenes = [...$$('.scene')].filter(scene => !scene.hidden);
+  scenes.forEach(scene => {
+    const frame = make('div', 'scene-frame'); frame.setAttribute('aria-hidden', 'true');
+    for (const corner of ['tl', 'tr', 'bl', 'br']) {
+      const img = make('img', `frame-piece frame-${corner}`);
+      img.src = safeUrl(c.frameImage); img.alt = ''; img.decoding = 'async';
+      frame.append(img);
+    }
+    scene.prepend(frame);
+    scene.querySelectorAll('.reveal').forEach((el, index) => {
+      el.style.setProperty('--delay', `${Math.min(.22 + index * .09, .85)}s`);
+    });
+  });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const navLinks = [...$$('.invitation-nav a')];
+  const visibleScenes = new Set();
+  let activeScene;
+  function updateNavigation() {
+    if (!visibleScenes.size) return;
+    const focusY = innerHeight * .4;
+    activeScene = [...visibleScenes].reduce((closest, scene) => {
+      const bounds = scene.getBoundingClientRect();
+      const distance = focusY < bounds.top ? bounds.top - focusY : Math.max(0, focusY - bounds.bottom);
+      return !closest || distance < closest.distance ? { scene, distance } : closest;
+    }, null).scene;
+    // The prayer and closing pages share the nearest relevant navigation item.
+    const id = ['doa', 'galeri'].includes(activeScene.id) ? 'keluarga' : activeScene.id === 'penutup' ? 'ucapan' : activeScene.id;
+    navLinks.forEach(link => {
+      const active = link.hash === `#${id}`;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
+      if (active) {
+        const nav = link.parentElement;
+        if (link.offsetLeft < nav.scrollLeft || link.offsetLeft + link.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+          nav.scrollTo({ left: Math.max(0, link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2), behavior: 'auto' });
+        }
+      }
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          visibleScenes.add(entry.target);
+        } else {
+          visibleScenes.delete(entry.target);
+          // Re-arm only after a section has fully left the viewport.
+          entry.target.classList.remove('in-view');
+        }
+      });
+      updateNavigation();
+    }, { threshold: 0, rootMargin: '-8% 0px -8% 0px' });
+    scenes.forEach(scene => observer.observe(scene));
+    if (!reducedMotion.matches) document.documentElement.classList.add('motion-ready');
+    let scrollPending = false;
+    addEventListener('scroll', () => {
+      if (!scrollPending) {
+        scrollPending = true;
+        requestAnimationFrame(() => { updateNavigation(); scrollPending = false; });
+      }
+    }, { passive: true });
+  }
+  reducedMotion.addEventListener('change', event => {
+    document.documentElement.classList.toggle('motion-ready', !event.matches && 'IntersectionObserver' in window);
+  });
+
+  // CSS handles snapping. Help short wheel/swipe gestures cross a page boundary,
+  // while allowing normal reading within sections taller than the screen.
+  function pageAtTop() {
+    return scenes.find(scene => {
+      const rect = scene.getBoundingClientRect();
+      return rect.top <= 2 && rect.bottom > 2;
+    });
+  }
+  function adjacentPage(scene, direction) {
+    if (!scene) return;
+    const rect = scene.getBoundingClientRect();
+    const atEdge = direction > 0 ? rect.bottom <= innerHeight + 2 : rect.top >= -2;
+    return atEdge ? scenes[scenes.indexOf(scene) + direction] : null;
+  }
+  function turnPage(scene) {
+    scene.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
+  }
+  let wheelIntent = 0, lastWheelTime = 0, turningUntil = 0;
+  addEventListener('wheel', event => {
+    if (document.documentElement.dataset.invitation !== 'open' || event.ctrlKey || lightbox.open ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY ||
+        event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const now = performance.now();
+    if (now < turningUntil) {
+      event.preventDefault();
+      turningUntil = Math.max(turningUntil, now + 160);
+      return;
+    }
+    const direction = Math.sign(event.deltaY);
+    const next = adjacentPage(pageAtTop(), direction);
+    if (!next) { wheelIntent = 0; return; }
+    event.preventDefault();
+    if (now - lastWheelTime > 180 || Math.sign(wheelIntent) !== direction) wheelIntent = 0;
+    lastWheelTime = now;
+    const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    wheelIntent += pixels;
+    if (Math.abs(wheelIntent) >= 24) {
+      wheelIntent = 0;
+      turningUntil = now + (reducedMotion.matches ? 250 : 900);
+      turnPage(next);
+    }
+  }, { passive: false });
+  let swipe;
+  addEventListener('touchstart', event => {
+    swipe = null;
+    if (document.documentElement.dataset.invitation !== 'open' || event.touches.length !== 1 || lightbox.open ||
+        event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const touch = event.touches[0], scene = pageAtTop();
+    swipe = { x: touch.clientX, y: touch.clientY, next: adjacentPage(scene, 1), previous: adjacentPage(scene, -1) };
+  }, { passive: true });
+  addEventListener('touchmove', event => {
+    if (!swipe || event.touches.length !== 1) return;
+    const touch = event.touches[0], dy = swipe.y - touch.clientY, dx = swipe.x - touch.clientX;
+    const next = dy > 0 ? swipe.next : swipe.previous;
+    // Stop native fling momentum only for a page-turn gesture at a section edge.
+    if (next && event.cancelable && Math.abs(dy) >= 10 && Math.abs(dy) > Math.abs(dx) * 1.2) event.preventDefault();
+  }, { passive: false });
+  addEventListener('touchend', event => {
+    if (!swipe || event.touches.length || !event.changedTouches.length) { swipe = null; return; }
+    const touch = event.changedTouches[0], dy = swipe.y - touch.clientY, dx = swipe.x - touch.clientX;
+    const next = dy > 0 ? swipe.next : swipe.previous;
+    if (next && Math.abs(dy) >= 40 && Math.abs(dy) > Math.abs(dx) * 1.2) turnPage(next);
+    swipe = null;
+  }, { passive: true });
+  addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
+
+  $('#open-invitation').addEventListener('click', event => {
+    event.preventDefault();
+    document.documentElement.dataset.invitation = 'open';
+    $('#open-invitation').setAttribute('aria-expanded', 'true');
+    history.replaceState(null, '', '#mempelai');
+    $('#couple-title').setAttribute('tabindex', '-1');
+    $('#couple-title').focus({ preventScroll: true });
+    $('#mempelai').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
+  });
 })();
