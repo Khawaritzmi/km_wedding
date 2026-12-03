@@ -22,7 +22,7 @@ window.WEDDING = {
   // FormSubmit mengirim konfirmasi di latar belakang. Aktifkan alamat melalui email pertama sebelum membagikan undangan.
   attendance: {
     email: 'abdallahkhawaritzmi@gmail.com',
-    formUrl: 'https://khawaritzmi.github.io/km_wedding/'
+    formUrl: 'https://kmweddinginvitation.site/'
   },
   families: {
     groom: ['Prof. Dr. H. Ahmad Talib, M.Si.', 'Dra. Hj. St. Hartini Tahir, M.Pd.'],
