@@ -214,20 +214,18 @@ dialog button{border:0;background:var(--paper);color:var(--blue-dark);font-size:
 body{background:linear-gradient(120deg,#cbddeb,#a8c1d8)}
 .desktop-keepsake{display:none}
 .invitation{margin-inline:auto;width:100%;max-width:var(--panel);box-shadow:0 0 60px #29445c20}
-.invitation-nav{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 32px);max-width:512px}
+.invitation-nav{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));max-width:512px}
 #toast{left:50%;right:auto;width:calc(100% - 50px);max-width:490px;transform:translate(-50%,12px)}
 #toast.visible{transform:translate(-50%,0)}
 .music-toggle{right:max(20px,calc((100vw - 520px)/2))}
 }
 
-@media(max-width:480px){.scene{padding:110px 53px 225px;min-height:max(780px,100svh)}
+@media(max-width:480px){
 .scene-content>.eyebrow{font-size:12px;letter-spacing:1.6px;margin-bottom:18px}
 .scene-frame{inset:6px 2px}
-.cover{padding:110px 49px 225px;min-height:max(844px,100svh)}
-h1{font-size:58px;letter-spacing:-2.2px}
+h1{letter-spacing:-2.2px}
 .cover .eyebrow{font-size:11px;letter-spacing:1.8px;margin-bottom:10px}
 .cover-date{font-size:15px;margin-top:12px}
-.cover-couple{height:365px;width:285px;margin:22px auto 19px}
 .guest-card>span{font-size:13px}
 .guest-card strong{font-size:25px}
 .guest-card small{font-size:12px}
@@ -258,10 +256,7 @@ h2{font-size:41px}
 .invitation-nav svg{width:19px;height:19px}
 }
 
-@media(max-width:360px){.scene{padding:100px 43px 195px}
-.cover{padding:100px 41px 195px}
-h1{font-size:51px}
-.cover-couple{height:330px;width:255px}
+@media(max-width:360px){
 .cover-date{font-size:14px}
 .cover .eyebrow{font-size:10px}
 .greeting{font-size:23px}
@@ -275,6 +270,27 @@ h2{font-size:37px}
 .button{font-size:13px;padding-inline:15px}
 .invitation-nav a{min-width:45px;font-size:10px}
 .host-family{font-size:22px}
+}
+
+/* 1080 x 2340 / 2400 are design references (9:19.5 / 9:20), not fixed
+   browser dimensions. Fill the available viewport and grow for longer content. */
+@media(max-width:900px){
+.scene{min-height:100vh;min-height:100svh;min-height:100dvh;padding:clamp(76px,20vw,112px) max(clamp(36px,12vw,68px),env(safe-area-inset-right,0px)) clamp(195px,58vw,310px) max(clamp(36px,12vw,68px),env(safe-area-inset-left,0px))}
+.cover{padding-top:max(clamp(64px,18vw,100px),env(safe-area-inset-top,0px));padding-bottom:max(clamp(100px,28vw,155px),env(safe-area-inset-bottom,0px))}
+.scene-content{overflow-wrap:anywhere}
+h1{font-size:clamp(44px,14vw,70px);white-space:normal;line-height:1.05}
+.cover .eyebrow{margin-bottom:8px}
+.cover-date{margin-top:8px;line-height:1.6}
+.cover-couple{width:100%;max-width:320px;height:clamp(150px,28vh,310px);height:clamp(150px,28svh,310px);margin:12px auto}
+.guest-card{margin-bottom:14px}
+.guest-card>span{line-height:1.6}
+.guest-card strong{margin:5px 0}
+.cover-apology{margin-top:10px}
+.closing-couple{max-width:100%;height:auto;aspect-ratio:3/4}
+.map-frame iframe{height:clamp(200px,35vh,300px);height:clamp(200px,35svh,300px)}
+.invitation-nav{bottom:max(10px,env(safe-area-inset-bottom,0px));padding-bottom:8px}
+.music-toggle{bottom:calc(98px + env(safe-area-inset-bottom,0px));right:max(20px,env(safe-area-inset-right,0px),calc((100vw - 520px)/2))}
+#toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 }
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}

@@ -233,12 +233,43 @@ def run():
                 page.evaluate('Promise.all([...document.querySelectorAll("#home .frame-piece")].map(img => img.decode()))')
                 page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
                 page.screenshot(path=str(results / 'mobile-cover.png'), full_page=True)
-                assert page.locator('#hero-photo').bounding_box()['height'] >= 365
+                expect(page.locator('#open-invitation')).to_be_in_viewport(ratio=1)
+                assert page.locator('#home').bounding_box()['height'] <= 845
                 open_invitation(page)
                 page.screenshot(path=str(results / 'mobile.png'), full_page=True)
                 for section in ['mempelai', 'acara', 'lokasi', 'keluarga', 'doa', 'hadiah', 'ucapan']:
                     page.locator('#' + section).scroll_into_view_if_needed()
                     page.locator('#' + section).screenshot(path=str(results / ('mobile-' + section + '.png')))
+        # Modern portrait references at DPR 3: 360x780 / 800 map to 1080x2340 / 2400.
+        mobile_context = browser.new_context(viewport={'width': 360, 'height': 780},
+                                             device_scale_factor=3, is_mobile=True,
+                                             has_touch=True, reduced_motion='reduce')
+        mobile = mobile_context.new_page()
+        mobile.on('pageerror', lambda error: errors.append(str(error)))
+        for width, height in [(360, 780), (360, 800), (390, 844), (393, 852),
+                              (412, 915), (430, 932)]:
+            mobile.set_viewport_size({'width': width, 'height': height})
+            mobile.goto(base)
+            mobile.evaluate('document.fonts.ready')
+            assert abs(mobile.locator('#home').bounding_box()['height'] - height) <= 1
+            expect(mobile.locator('#open-invitation')).to_be_in_viewport(ratio=1)
+            expect(mobile.locator('.cover-apology')).to_be_in_viewport(ratio=1)
+            assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if width == 360:
+                mobile.screenshot(path=str(results / f'mobile-{width}x{height}.png'))
+            open_invitation(mobile)
+            assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        # Browser viewport changes and rotation must reflow without a reload.
+        mobile.goto(base)
+        mobile.set_viewport_size({'width': 360, 'height': 700})
+        expect(mobile.locator('#open-invitation')).to_be_in_viewport(ratio=1)
+        for width, height in [(844, 390), (320, 568)]:
+            mobile.set_viewport_size({'width': width, 'height': height})
+            assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            mobile.locator('#open-invitation').scroll_into_view_if_needed()
+            expect(mobile.locator('#open-invitation')).to_be_in_viewport(ratio=1)
+        mobile_context.close()
+        print('PASS: mobile portrait ratios, DPR 3, viewport resize, landscape and short screens')
         # Text still fits when the guest has a long name, and without animation APIs.
         page.set_viewport_size({'width': 320, 'height': 700})
         page.goto(base)
