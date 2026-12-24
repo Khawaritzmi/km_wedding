@@ -36,7 +36,7 @@ Untuk mengelola tamu, buka **tools/guests.html** dengan klik ganda, lalu pilih *
 - Tombol **Lihat lokasi acara** di masing-masing halaman membuka tautan Google Maps untuk Takalar atau UNHAS.
 - Situs tetap statis di GitHub Pages tanpa database atau Supabase. Pengiriman notifikasi ditangani FormSubmit.
 - Tema biru dan emas, font serta gambar lokal, bingkai animasi per bagian, navigasi aktif, dan dukungan reduced motion.
-- Musik opsional milik Anda, diputar hanya setelah tombol musik ditekan.
+- Musik diputar berulang setelah tamu mengetuk **Buka undangan**. Tombol musik dapat menjeda dan melanjutkan pemutaran.
 - Alur deployment GitHub Pages yang hanya mengunggah folder `public`.
 
 ## Ganti konten dan tema
@@ -51,18 +51,18 @@ Edit **public/config.js**. Tidak perlu mengubah HTML atau JavaScript aplikasi:
 | `timeZone`, `timeZoneLabel` | Zona tampilan, misalnya `Asia/Jakarta`, `WIB` |
 | `events` | Jam, nama tempat, alamat, dan URL Google Maps tiap acara |
 | `heroPhoto`, `frameImage` | Ilustrasi pasangan dan bingkai bunga PNG transparan |
-| `gallery` | Daftar foto opsional, kosong untuk menyembunyikan galeri |
+| `gallery` | Daftar foto sesuai urutan tampilan. Gunakan `wide: true` untuk foto mendatar atau `compact: true` untuk potret kecil di sisi foto tengah. Kosongkan daftar untuk menyembunyikan galeri |
 | `families` | Keluarga yang mengundang dan turut mengundang |
 | `photosAreSamples` | `false` sesudah memasukkan foto asli |
 | `bankAccounts` | Nomor rekening BRI dan BNI disimpan sebagai teks agar nol di depan tetap ada |
 | `attendance.email` | Alamat penerima notifikasi kehadiran melalui FormSubmit; perlu diaktifkan sebelum dibagikan |
 | `attendance.formUrl` | Alamat publik undangan untuk mengidentifikasi satu formulir yang sama dari preview dan tautan tamu personal |
 | akad | Tanggal akad, nama acara, alamat dan tautan peta Takalar |
-| `music` | Berkas MP3, misalnya `assets/music.mp3`; kosong berarti tanpa musik |
+| `music` | Simpan MP3 di `public/assets/music/` dan isi jalur relatif seperti `assets/music/lagu.mp3`. Kosongkan untuk menonaktifkan musik. |
 | `sample` | `false` untuk detail acara asli |
 | `contact.phone` | Nomor telepon tujuan ucapan, sebagai teks |
 
-Taruh foto Anda di **public/assets/** lalu isi `gallery` di `config.js` bila ingin mengaktifkan galeri. Aset utama saat ini adalah `couple-shoes.png` dan `floral-frame-blue.png`, disalin dari gambar yang diberikan pemilik. Jangan memakai `/assets/...` dengan garis miring di awal, agar tetap berfungsi pada alamat proyek GitHub Pages seperti `/wedding/`.
+Taruh foto Anda di **public/assets/gallery2/** lalu isi `gallery` di `config.js` bila ingin mengaktifkan galeri. Aset utama saat ini adalah `couple-watercolor.png` dan `floral-frame-blue.png`, disalin dari gambar yang diberikan pemilik. Jangan memakai `/assets/...` dengan garis miring di awal, agar tetap berfungsi pada alamat proyek GitHub Pages seperti `/wedding/`.
 
 Warna, ukuran, dan tata letak lebih lanjut ada di **public/styles.css**. Semua warna utama memakai variabel CSS di bagian atas.
 

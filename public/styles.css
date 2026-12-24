@@ -116,8 +116,8 @@ a:focus-visible {
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: clamp(10px, 2vh, 24px);
-  padding: clamp(54px, 7.5vh, 110px) 44px clamp(44px, 5.5vh, 80px);
+  gap: clamp(8px, 1.25vh, 18px);
+  padding: clamp(52px, 6vh, 90px) 44px clamp(44px, 5.5vh, 80px);
   text-align: center;
   background:
     radial-gradient(ellipse at 12% 3%, #f4faff 0, transparent 47%),
@@ -145,7 +145,7 @@ a:focus-visible {
   align-self: center;
 }
 .keepsake-copy .gold-divider {
-  margin: clamp(6px, 1.6vh, 22px) auto;
+  margin: clamp(5px, 0.9vh, 16px) auto;
 }
 .eyebrow,
 .small-label {
@@ -183,7 +183,6 @@ a:focus-visible {
   height: 100%;
   width: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 16px 22px #36557320);
 }
 .keepsake-footnote {
   font: italic clamp(16px, 2.2vh, 20px)/1.25 var(--serif);
@@ -360,12 +359,26 @@ h1 em {
   font-size: 16px;
   margin-top: 14px;
 }
+.cover .cover-apology {
+  max-width: min(52vw, 250px);
+  text-wrap: balance;
+}
+@media (min-width: 901px) {
+  .cover .cover-couple {
+    margin-block: 12px;
+  }
+  .cover .guest-card {
+    margin-bottom: 12px;
+  }
+  .cover .cover-date {
+    margin-top: 6px;
+  }
+}
 .cover-couple {
-  width: 340px;
-  height: 440px;
+  width: 100%;
+  height: 565px;
   object-fit: contain;
   margin: 21px auto 18px;
-  filter: drop-shadow(0 8px 10px #36557315);
 }
 .guest-card {
   margin: 0 auto 20px;
@@ -951,8 +964,7 @@ dialog button {
     padding-bottom: 335px;
   }
   .cover-couple {
-    height: 475px;
-    width: 365px;
+    height: 600px;
   }
 }
 
@@ -1208,7 +1220,7 @@ dialog button {
   }
   .cover {
     padding-top: max(clamp(64px, 18vw, 100px), env(safe-area-inset-top, 0px));
-    padding-bottom: max(clamp(100px, 28vw, 155px), env(safe-area-inset-bottom, 0px));
+    padding-bottom: max(clamp(84px, 24vw, 140px), env(safe-area-inset-bottom, 0px));
   }
   .scene-content {
     overflow-wrap: anywhere;
@@ -1219,21 +1231,21 @@ dialog button {
     line-height: 1.05;
   }
   .cover .eyebrow {
-    margin-bottom: 8px;
+    margin-bottom: 5px;
   }
   .cover-date {
-    margin-top: 8px;
+    margin-top: 5px;
     line-height: 1.6;
   }
   .cover-couple {
     width: 100%;
     max-width: 320px;
-    height: clamp(150px, 28vh, 310px);
-    height: clamp(150px, 28svh, 310px);
-    margin: 12px auto;
+    height: clamp(150px, 41vh, 425px);
+    height: clamp(150px, 41svh, 425px);
+    margin: 8px auto;
   }
   .guest-card {
-    margin-bottom: 14px;
+    margin-bottom: 9px;
   }
   .guest-card > span {
     line-height: 1.6;
@@ -1271,6 +1283,11 @@ dialog button {
     padding-block-end: max(clamp(112px, 14svh, 150px), calc(94px + env(safe-area-inset-bottom, 0px)));
     padding-inline: max(clamp(32px, 9vw, 56px), env(safe-area-inset-left, 0px))
       max(clamp(32px, 9vw, 56px), env(safe-area-inset-right, 0px));
+  }
+  .cover .frame-bl,
+  .cover .frame-br {
+    scale: 1 0.82;
+    transform-origin: center bottom;
   }
   .scene:not(.cover) .frame-bl,
   .scene:not(.cover) .frame-br {
@@ -1626,69 +1643,48 @@ dialog button {
   }
 }
 
-/* Paired album prints with a narrow gold inner border. */
+/* Watercolor album: three portraits, a central landscape, and a paired row. */
 .gallery {
-  --print: min(43%, clamp(104px, 17svh, 190px));
   display: grid;
-  grid-template-columns: repeat(2, var(--print));
-  justify-content: center;
-  gap: clamp(14px, 2svh, 22px) 6%;
-  margin: clamp(20px, 3svh, 32px) auto 0;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 10px);
+  max-width: min(100%, 44svh);
+  margin: clamp(16px, 2.5svh, 28px) auto 0;
 }
 .gallery-item {
-  position: relative;
-  aspect-ratio: 1;
+  grid-column: span 4;
   min-width: 0;
-  padding: 7%;
-  background: #fffefa;
-  border: 1px solid #d6c6a3;
-  box-shadow:
-    0 5px 10px #29445c21,
-    0 1px 2px #29445c18;
-  transform: rotate(-3deg);
+  padding: 3px;
+  border: 1px solid #cdb680;
+  border-radius: 48% 48% 6px 6px / 31% 31% 6px 6px;
+  background: linear-gradient(#dfedf9, #fffdf9);
+  box-shadow: 0 3px 9px #29445c17;
   transition: transform 0.25s ease;
 }
-.gallery-item:nth-child(even) {
-  transform: rotate(3deg);
+.gallery-item:nth-child(2) {
+  background: linear-gradient(#f3e9da, #fffdf9);
 }
-.gallery-item:nth-child(3) {
-  transform: rotate(2deg);
-}
-.gallery-item:nth-child(4) {
-  transform: rotate(-2deg);
-}
-.gallery-item::before {
-  content: '';
-  position: absolute;
-  inset: 4%;
-  border: 1px solid #d4ba80;
-  pointer-events: none;
-}
-.gallery-item::after {
-  content: '';
-  position: absolute;
-  left: 32%;
-  top: -5%;
-  width: 36%;
-  height: 10%;
-  background: repeating-linear-gradient(115deg, #b7d0e4cc 0 3px, #c6dcedcc 3px 6px);
-  transform: rotate(-5deg);
-}
-.gallery-item:nth-child(even)::after {
-  transform: rotate(6deg);
+.gallery-wide {
+  grid-column: span 6;
+  border-radius: 6px;
+  background: #fffdf9;
 }
 .gallery-item img {
   width: 100%;
   height: 100%;
+  aspect-ratio: 2 / 3;
   object-fit: contain;
+  border-radius: 4px;
+}
+.gallery-wide img {
+  aspect-ratio: 3 / 2;
+}
+.gallery-compact {
+  grid-column: span 3;
+  border-radius: 6px;
 }
 @media (hover: hover) {
   .gallery-item:hover {
-    transform: scale(1.05);
-    z-index: 1;
+    transform: translateY(-3px);
   }
-}
-.gallery-item:focus-visible {
-  transform: rotate(0);
-  z-index: 1;
 }

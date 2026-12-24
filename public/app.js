@@ -236,6 +236,8 @@
     $('#galeri').hidden = !c.gallery.length;
     c.gallery.forEach((photo, index) => {
       const button = make('button', 'gallery-item');
+      if (photo.wide) button.classList.add('gallery-wide');
+      if (photo.compact) button.classList.add('gallery-compact');
       button.type = 'button';
       button.setAttribute('aria-label', 'Perbesar foto ' + (index + 1) + ': ' + photo.alt);
       const img = make('img');
@@ -307,25 +309,29 @@
   });
   $('#bank-warning').hidden = c.bankAccounts.every((account) => /^\d{6,30}$/.test(account.number));
   if (c.music) {
-    const audio = new Audio(safeUrl(c.music));
+    const audio = new Audio();
+    audio.preload = 'none';
+    audio.src = safeUrl(c.music);
     audio.loop = true;
     const button = $('#music-toggle');
     button.hidden = false;
-    button.addEventListener('click', async () => {
+    function updateMusicButton() {
+      button.setAttribute('aria-pressed', String(!audio.paused));
+      button.setAttribute('aria-label', audio.paused ? 'Putar musik' : 'Jeda musik');
+      button.textContent = audio.paused ? '♫' : 'Ⅱ';
+    }
+    async function playMusic() {
       try {
-        if (audio.paused) {
-          await audio.play();
-          button.setAttribute('aria-pressed', 'true');
-          button.setAttribute('aria-label', 'Jeda musik');
-        } else {
-          audio.pause();
-          button.setAttribute('aria-pressed', 'false');
-          button.setAttribute('aria-label', 'Putar musik');
-        }
-      } catch {
-        notify('Musik belum dapat diputar.');
+        await audio.play();
+      } catch (error) {
+        updateMusicButton();
+        if (error.name !== 'AbortError') notify('Ketuk tombol musik untuk mencoba lagi.');
       }
-    });
+    }
+    audio.addEventListener('play', updateMusicButton);
+    audio.addEventListener('pause', updateMusicButton);
+    $('#open-invitation').addEventListener('click', playMusic, { once: true });
+    button.addEventListener('click', () => (audio.paused ? playMusic() : audio.pause()));
   }
   setText('#contact-phone', c.contact.phone);
   setText('#gift-contact-phone', c.contact.phone);

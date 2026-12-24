@@ -107,7 +107,7 @@ def run():
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         print("PASS: desktop render, exact names, bundled assets, no overflow")
         expect(page.locator("#hadiah")).to_be_visible()
-        expect(page.locator(".bank-logo")).to_have_count(2)
+        expect(page.locator("img.bank-logo")).to_have_count(2)
         expect(page.locator("#bank-warning")).to_be_hidden()
         for index, (bank, holder, number) in enumerate(
             [("BRI", "Mariani", "155401000942531"), ("BNI", "Khawaritzmi Abdallah Ahmad", "0685925426")]
@@ -140,7 +140,7 @@ def run():
             and "DTEND" not in calendar
             and "Parang Labbua" in calendar
         )
-        expect(page.locator(".gallery-item")).to_have_count(6)
+        expect(page.locator(".gallery-item")).to_have_count(8)
         expect(page.locator(".cover-apology")).to_have_css("color", "rgb(0, 0, 0)")
         expect(page.locator(".credit")).to_have_text("dibuat dengan penuh cinta oleh Khaiz")
         expect(page.locator(".event-card")).to_have_count(2)
@@ -267,15 +267,15 @@ def run():
         expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
         open_invitation(page)
         assert page.locator(".gallery-item img").first.evaluate(
-            'img => img.src.includes("/wedding/assets/gallery/")'
+            'img => img.src.includes("/wedding/assets/gallery2/")'
         )
         assert page.locator("img.bank-logo").first.evaluate(
-            'img => img.src.includes("/wedding/assets/bni-logo.svg")'
+            'img => img.src.includes("/wedding/assets/bri-logo.svg")'
         )
         page.goto(f"{base}/km_wedding/?guest={token}")
         expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
         open_invitation(page)
-        assert page.locator("img.bank-logo").first.evaluate(
+        assert page.locator("img.bank-logo").last.evaluate(
             'img => img.src.includes("/km_wedding/assets/bni-logo.svg")'
         )
         print("PASS: GitHub Pages repository subpath")

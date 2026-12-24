@@ -52,7 +52,7 @@ window.WEDDING = {
   },
   // Simpan nomor sebagai teks agar angka nol di depan tetap tersimpan.
   bankAccounts: [
-    { name: 'BRI', number: '155401000942531', holder: 'Mariani' },
+    { name: 'BRI', number: '155401000942531', holder: 'Mariani', logo: 'assets/bri-logo.svg' },
     {
       name: 'BNI',
       number: '0685925426',
@@ -60,34 +60,50 @@ window.WEDDING = {
       logo: 'assets/bni-logo.svg',
     },
   ],
-  heroPhoto: 'assets/couple-shoes.png',
+  heroPhoto: 'assets/couple-watercolor.png',
   frameImage: 'assets/floral-frame-blue.png',
-  // Isi dengan foto milik Anda untuk menampilkan galeri.
+  // Urutan album: tiga potret, dua potret mengapit foto lebar, lalu dua foto lebar.
   gallery: [
     {
-      src: 'assets/gallery/Back-to-back chibi pair in maroon.png',
-      alt: 'Khaiz dan Ani - Bersandar bersama',
-    },
-    { src: 'assets/gallery/Chibi Couple Seated on Chairs.png', alt: 'Khaiz dan Ani - Duduk berdua' },
-    {
-      src: 'assets/gallery/Chibi Couple’s Joyful Peace Sign.png',
-      alt: 'Khaiz dan Ani - Senyum bahagia',
+      src: 'assets/gallery2/Back-to-back maroon-and-white uniform duo.png',
+      alt: 'Khaiz dan Ani - Bersandar dalam seragam merah putih',
     },
     {
-      src: 'assets/gallery/Mirrored L gestures in olive uniforms.png',
-      alt: 'Khaiz dan Ani - Saling melengkapi',
+      src: 'assets/gallery2/Faceless watercolor backpacking couple.png',
+      alt: 'Khaiz dan Ani - Berdua membawa ransel',
     },
     {
-      src: 'assets/gallery/Smiling Batik Couple with UNM Folders.png',
-      alt: 'Khaiz dan Ani - Kenangan di UNM',
+      src: 'assets/gallery2/Faceless Couple in Olive Uniforms.png',
+      alt: 'Khaiz dan Ani - Berpose dalam seragam hijau zaitun',
     },
     {
-      src: 'assets/gallery/Standing chibi couple in black and gold.png',
-      alt: 'Khaiz dan Ani - Hitam dan emas',
+      src: 'assets/gallery2/Blue batik couple with university folders.png',
+      alt: 'Khaiz dan Ani - Batik biru dan map universitas',
+      compact: true,
+    },
+    {
+      src: 'assets/gallery2/Batik Half-Hearts in Watercolor.png',
+      alt: 'Khaiz dan Ani - Membentuk hati dengan tangan',
+      wide: true,
+    },
+    {
+      src: 'assets/gallery2/Faceless Couple Seated on Brown Chairs.png',
+      alt: 'Khaiz dan Ani - Duduk berdampingan di kursi',
+      compact: true,
+    },
+    {
+      src: 'assets/gallery2/Faceless Watercolor Couple on Blue.png',
+      alt: 'Khaiz dan Ani - Potret berdua dengan latar biru',
+      wide: true,
+    },
+    {
+      src: 'assets/gallery2/Watercolor couple with a flowing hijab.png',
+      alt: 'Khaiz dan Ani - Potret dengan kerudung tertiup angin',
+      wide: true,
     },
   ],
   photosAreSamples: false,
-  // Musik opsional milik Anda, hanya diputar setelah tombol ditekan.
-  music: '',
+  // Musik mulai saat undangan dibuka. Kosongkan untuk menonaktifkan.
+  music: 'assets/music/Sparkle_-_Your_Name_AMV_(mp3.pm).mp3',
   contact: { phone: '082194905095' },
 };
