@@ -27,9 +27,6 @@
   setText('[data-groom-short]', c.couple.groomShort); setText('[data-bride-short]', c.couple.brideShort);
   setText('#groom-full', c.couple.groom); setText('#bride-full', c.couple.bride);
   setText('#groom-parents', c.couple.groomParents); setText('#bride-parents', c.couple.brideParents);
-  setText('.date-day', formatDate({ day: '2-digit' }));
-  setText('.date-month', formatDate({ month: 'long', year: 'numeric' }).toUpperCase());
-  setText('.date-weekday', formatDate({ weekday: 'long' }));
   setText('.cover-date', formatDate({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   setText('.keepsake-date', formatDate({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase());
   setText('.keepsake-venue', c.events[0].venue + ' · Makassar');
@@ -38,18 +35,6 @@
   $('#hero-photo').alt = `Ilustrasi ${c.couple.groomShort} dan ${c.couple.brideShort} dengan busana adat Bugis biru dan emas`;
   imageFallback($('#hero-photo'));
   $('#gallery-note').textContent = c.photosAreSamples ? 'Foto inspirasi · akan diganti dengan foto kami.' : 'Kenangan yang akan selalu kami simpan.';
-  c.events.forEach(event => {
-    const card = make('article', 'event-card');
-    card.append(make('h3','',event.title), make('p','event-time',event.time));
-    const place = make('div','event-location'); const link = make('a','button primary map-link','Lihat lokasi acara');
-    link.href = safeUrl(event.mapUrl); link.target = '_blank'; link.rel = 'noopener noreferrer';
-    place.append(make('strong','',event.venue),make('p','',event.address),link);card.append(place);$('#events').append(card);
-  });
-  $('#venue-map').src = safeUrl(c.location.embedUrl);
-  $('#directions-link').href = safeUrl(c.location.directionsUrl);
-  $('#map-preview-link').href = safeUrl(c.location.directionsUrl);
-  setText('#location-name', c.events[0].venue);
-  setText('#location-address', c.events[0].address);
   for (const side of ['groom', 'bride']) {
     c.families[side].forEach(name => $(`#${side}-hosts`).append(make('p', '', name)));
   }
@@ -58,28 +43,98 @@
     if (host.detail) line.append(make('small', '', host.detail));
     $('#additional-hosts').append(line);
   });
-  function tick() {
-    let remaining = Math.max(0, Math.floor((new Date(c.date).getTime() - Date.now()) / 1000));
-    if (!remaining) $('#countdown-label').textContent = Date.now() > new Date(c.endDate).getTime() ? 'Terima kasih atas doa dan cinta Anda.' : 'Hari bahagia kami telah tiba!';
-    for (const [id, divisor] of [['days',86400],['hours',3600],['minutes',60],['seconds',1]]) { $(`#${id}`).textContent = String(Math.floor(remaining / divisor)).padStart(2,'0'); remaining %= divisor; }
-  }
-  tick(); setInterval(tick, 1000);
-  $('#calendar-button').addEventListener('click', () => {
+  function saveEvent(event, isAkad) {
     const esc = s => String(s).replaceAll('\\','\\\\').replaceAll('\n','\\n').replaceAll(',','\\,').replaceAll(';','\\;');
     const utc = d => new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
     // Fold by UTF-8 octets so long Indonesian names remain valid iCalendar.
     const fold = line => { const parts=[]; let current=''; let size=0; for (const ch of line) { const bytes=new TextEncoder().encode(ch).length; if(size+bytes>73){parts.push(current);current=' ';size=1;}current+=ch;size+=bytes;}parts.push(current);return parts.join('\r\n'); };
-    const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KM Wedding//ID','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:km-wedding-${utc(c.date)}@invitation.local`,`DTSTAMP:${utc(new Date())}`,`DTSTART:${utc(c.date)}`,`DTEND:${utc(c.endDate)}`,`SUMMARY:${esc(`Pernikahan ${c.couple.groomShort} & ${c.couple.brideShort}${c.sample ? ' (CONTOH)' : ''}`)}`,`LOCATION:${esc(c.events[0].venue+', '+c.events[0].address)}`,`DESCRIPTION:${esc(c.sample ? 'Acara contoh. Konfirmasikan tanggal dan lokasi dengan mempelai.' : 'Kami menantikan kehadiran dan doa Anda.')}`,'END:VEVENT','END:VCALENDAR'];
-    download('pernikahan-khawaritzmi-mariani.ics',lines.map(fold).join('\r\n')+'\r\n','text/calendar;charset=utf-8'); notify(c.sample ? 'Kalender contoh diunduh.' : 'Undangan kalender diunduh.');
-  });
+    const dates = ['DTSTART:' + utc(event.date)];
+    if (event.endDate) dates.push('DTEND:' + utc(event.endDate));
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KM Wedding//ID', 'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT', 'UID:km-wedding-' + (isAkad ? event.date.slice(0, 10) : utc(event.date)) + '@invitation.local',
+      'DTSTAMP:' + utc(new Date()), ...dates,
+      'SUMMARY:' + esc(event.title + ' - ' + c.couple.groomShort + ' & ' + c.couple.brideShort),
+      'LOCATION:' + esc(event.venue + ', ' + event.address), 'URL:' + safeUrl(event.mapUrl),
+      'END:VEVENT', 'END:VCALENDAR'];
+    download(isAkad ? 'akad-takalar.ics' : 'pernikahan-khawaritzmi-mariani.ics',
+      lines.map(fold).join('\r\n') + '\r\n', 'text/calendar;charset=utf-8');
+    notify('Undangan kalender diunduh.');
+  }
+
+  function renderEvent(section, event, isAkad) {
+    section.append($('#event-template').content.cloneNode(true));
+    const find = selector => section.querySelector(selector);
+    const date = new Date(event.date);
+    const format = options => new Intl.DateTimeFormat('id-ID', { timeZone: c.timeZone, ...options }).format(date);
+    find('.eyebrow').textContent = isAkad ? 'TAKALAR' : 'MAKASSAR';
+    find('h2').id = section.getAttribute('aria-labelledby');
+    find('h2').append(isAkad ? 'Akad ' : 'Janji dalam ', make('em', '', isAkad ? 'nikah.' : 'cinta.'));
+    find('.invitation-copy').textContent = isAkad ? 'Insya Allah, akad dan resepsi pertama kami akan dilaksanakan pada:' : 'Insya Allah, resepsi pernikahan kami akan dilaksanakan pada:';
+    find('.date-day').textContent = format({ day: '2-digit' });
+    find('.date-month').textContent = format({ month: 'long', year: 'numeric' }).toUpperCase();
+    find('.date-weekday').textContent = format({ weekday: 'long' });
+    find('h3').textContent = event.title;
+    find('.event-time').textContent = event.time ||
+      format({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' ' + c.timeZoneLabel + ' – selesai';
+    find('.event-location strong').textContent = event.venue;
+    find('.event-location p').textContent = event.address;
+    find('.map-link').href = safeUrl(event.mapUrl);
+    find('.calendar-button').id = isAkad ? 'akad-calendar' : 'calendar-button';
+    find('.calendar-button').addEventListener('click', () => saveEvent(event, isAkad));
+    find('.small-label').textContent = isAkad ? 'MENUJU HARI AKAD' : 'MENUJU HARI BAHAGIA';
+    const counter = find('.countdown');
+    const units = ['Hari', 'Jam', 'Menit', 'Detik'];
+    const digits = units.map((unit, index) => {
+      if (index) counter.append(make('i', '', ':'));
+      const cell = make('div'), number = make('b');
+      cell.append(number, make('span', '', unit));
+      counter.append(cell);
+      return number;
+    });
+    const end = event.endDate ? Date.parse(event.endDate) : Date.parse(event.date.slice(0, 10) + 'T00:00:00+08:00') + 86400000;
+    function tick() {
+      const now = Date.now();
+      let seconds = Math.max(0, (date.getTime() - now) / 1000);
+      digits.forEach((digit, index) => {
+        const divisor = [86400, 3600, 60, 1][index];
+        const value = Math.floor(seconds / divisor);
+        digit.textContent = String(value).padStart(2, '0');
+        seconds %= divisor;
+      });
+      if (now >= date.getTime()) find('.countdown-label').textContent = now >= end ? 'Terima kasih atas doa dan cinta Anda.' : 'Hari bahagia kami telah tiba!';
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+  renderEvent($('#akad'), c.akad, true);
+  renderEvent($('#acara'), { ...c.events[0], date: c.date, endDate: c.endDate }, false);
+  $('.invitation-nav a[href="#galeri"]').hidden = !c.gallery.length;
   $('#galeri').hidden = !c.gallery.length;
-  c.gallery.forEach((photo,index) => { const button = make('button','gallery-item'); button.type='button'; button.setAttribute('aria-label',`Lihat foto: ${photo.caption}`); const img=make('img'); img.src=safeUrl(photo.src); img.alt=photo.alt;img.loading='lazy';imageFallback(img);const caption=make('span','',photo.caption);button.append(img,caption);button.addEventListener('click',()=>openPhoto(index));$('#gallery').append(button); });
+  c.gallery.forEach((photo, index) => {
+    const button = make('button', 'gallery-item');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Perbesar foto ' + (index + 1) + ': ' + photo.alt);
+    const img = make('img');
+    img.src = safeUrl(photo.src);
+    img.alt = photo.alt;
+    img.loading = 'lazy';
+    imageFallback(img);
+    button.append(img);
+    button.addEventListener('click', () => openPhoto(index));
+    $('#gallery').append(button);
+  });
   const lightbox=$('#lightbox');
-  function openPhoto(index) { galleryIndex=(index+c.gallery.length)%c.gallery.length;const photo=c.gallery[galleryIndex];$('#lightbox-image').src=safeUrl(photo.src);$('#lightbox-image').alt=photo.alt;$('#lightbox-caption').textContent=photo.caption;if(!lightbox.open){lightbox.showModal();document.body.style.overflow='hidden';} }
+  function openPhoto(index) { galleryIndex=(index+c.gallery.length)%c.gallery.length;const photo=c.gallery[galleryIndex];$('#lightbox-image').src=safeUrl(photo.src);$('#lightbox-image').alt=photo.alt;if(!lightbox.open){lightbox.showModal();document.body.style.overflow='hidden';} }
   $('.lightbox-close').addEventListener('click',()=>lightbox.close());$('.lightbox-prev').addEventListener('click',()=>openPhoto(galleryIndex-1));$('.lightbox-next').addEventListener('click',()=>openPhoto(galleryIndex+1));lightbox.addEventListener('close',()=>{document.body.style.overflow='';});lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close();});lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openPhoto(galleryIndex-1);if(e.key==='ArrowRight')openPhoto(galleryIndex+1);});
   c.bankAccounts.forEach((account, index) => {
     const card = make('article', 'bank-card reveal');
-    const logo = make('img', 'bank-logo'); logo.src = safeUrl(account.logo); logo.alt = `Logo Bank ${account.name}`; logo.width = 120; logo.height = 35;
+    const logo = account.logo ? make('img', 'bank-logo') : make('span', 'bank-logo bank-name', account.name);
+    if (account.logo) {
+      logo.src = safeUrl(account.logo);
+      logo.alt = account.name;
+      logo.width = 120;
+      logo.height = 35;
+    }
     const number = make('strong', 'bank-number', account.number);
     const holder = make('p', 'bank-holder', `Atas nama ${account.holder}`);
     const button = make('button', 'button outline', 'Salin rekening'); button.type = 'button'; button.id = `copy-account-${index}`;
@@ -117,8 +172,10 @@
   function receiptKey() {
     return `km-attendance:${c.date}:${token || attendanceName.value.trim().toLocaleLowerCase('id-ID')}`;
   }
+  const attendanceWhatsApp = $('#attendance-whatsapp');
   function restoreAttendance(restoreSavedParty = false) {
     if (sendingAttendance) return;
+    attendanceWhatsApp.hidden = true;
     let receipt;
     try { receipt = JSON.parse(localStorage.getItem(receiptKey())); } catch { /* Storage is optional. */ }
     if (restoreSavedParty && receipt && receipt.name === attendanceName.value.trim() && Number.isInteger(receipt.party) && receipt.party >= 1 && receipt.party <= partyLimit) {
@@ -140,6 +197,8 @@
     const party = Number(attendanceParty.value);
     if (!Number.isInteger(party) || party < 1 || party > partyLimit) return;
     sendingAttendance = true;
+    attendanceWhatsApp.hidden = true;
+    let needsActivation = false;
     attendanceButton.disabled = true; attendanceButton.textContent = 'Mengirim…';
     attendanceName.readOnly = true; attendanceParty.disabled = true;
     $('#attendance-form').setAttribute('aria-busy', 'true');
@@ -166,7 +225,8 @@
         })
       });
       const result = await response.json();
-      if (!response.ok || ![true, 'true'].includes(result.success) || /activat|verif|confirm your email/i.test(result.message || '')) {
+      needsActivation = /activat|verif|confirm your email/i.test(result.message || '');
+      if (!response.ok || ![true, 'true'].includes(result.success) || needsActivation) {
         throw new Error('Confirmation not accepted');
       }
       // Save only after acceptance. A reload cannot accidentally send the same RSVP again.
@@ -176,7 +236,13 @@
     } catch {
       attendanceButton.disabled = false; attendanceButton.textContent = 'Hadir';
       attendanceStatus.dataset.state = 'error';
-      attendanceStatus.textContent = 'Konfirmasi belum dapat dikirim. Silakan coba lagi atau hubungi nomor WhatsApp di atas.';
+      attendanceStatus.textContent = needsActivation
+        ? 'Formulir belum aktif. Silakan konfirmasi lewat WhatsApp dan tekan Kirim di aplikasi.'
+        : 'Pengiriman belum terkonfirmasi. Coba lagi atau kirim pesan lewat WhatsApp.';
+      const phone = c.contact.phone.replace(/\D/g, '').replace(/^0/, '62');
+      const message = `Assalamu’alaikum, saya ${name} mengonfirmasi kehadiran untuk resepsi ${c.couple.groomShort} & ${c.couple.brideShort} di ${c.events[0].venue} pada ${formatDate({ day: 'numeric', month: 'long', year: 'numeric' })}. Jumlah yang hadir: ${party} orang.`;
+      attendanceWhatsApp.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+      attendanceWhatsApp.hidden = false;
     } finally {
       sendingAttendance = false; attendanceName.readOnly = false; attendanceParty.disabled = false;
       $('#attendance-form').removeAttribute('aria-busy');
@@ -229,7 +295,7 @@
       return !closest || distance < closest.distance ? { scene, distance } : closest;
     }, null).scene;
     // The prayer and closing pages share the nearest relevant navigation item.
-    const id = ['doa', 'galeri'].includes(activeScene.id) ? 'keluarga' : activeScene.id === 'penutup' ? 'ucapan' : activeScene.id;
+    const id = activeScene.id === 'doa' ? 'keluarga' : activeScene.id === 'penutup' ? 'ucapan' : activeScene.id;
     navLinks.forEach(link => {
       const active = link.hash === `#${id}`;
       link.classList.toggle('active', active);

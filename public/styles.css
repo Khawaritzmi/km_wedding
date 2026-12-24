@@ -87,7 +87,7 @@ h1 em{font-size:.6em;color:var(--blue)}
 .primary:hover{background:#28445e;box-shadow:0 7px 20px #36557330;transform:translateY(-2px)}
 .outline{border-color:var(--blue);color:var(--blue-dark);background:#f7fbffb3}
 .outline:hover{background:#e3eef8;transform:translateY(-2px)}
-.cover-apology{font-size:12px;line-height:1.5;color:var(--muted);margin:17px auto 0;max-width:260px}
+.cover-apology{font-size:12px;line-height:1.5;color:#000;margin:17px auto 0;max-width:260px}
 
 .greeting{font-size:29px;line-height:1.25;letter-spacing:-.6px;color:var(--gold)}
 .invitation-copy{font-size:16px;line-height:1.9;color:var(--muted);margin:24px auto}
@@ -115,7 +115,7 @@ h1 em{font-size:.6em;color:var(--blue)}
 .countdown b{display:block;font:500 40px/1.1 var(--serif);color:var(--blue-dark)}
 .countdown span{font-size:13px;color:var(--muted)}
 .countdown i{font:24px var(--serif);color:var(--gold);margin-top:4px}
-#countdown-label{font-size:13px;color:var(--muted)}
+.countdown-label{font-size:13px;color:var(--muted)}
 
 .family-label{margin:35px auto 22px;font-size:13px;letter-spacing:1.5px}
 .host-family{font:600 24px/1.5 var(--serif);color:var(--blue-dark)}
@@ -134,14 +134,11 @@ h1 em{font-size:.6em;color:var(--blue)}
 .contact-card .small-label{font-size:13px;letter-spacing:1.5px}
 .contact-card strong{display:block;font-size:26px;font-weight:500;letter-spacing:1.3px;margin:20px 0;overflow-wrap:anywhere;user-select:text}
 .contact-card p{font-size:14px;line-height:1.8;color:var(--muted);margin-top:22px}
-.map-frame{display:block;margin:30px 0 26px;overflow:hidden;border:1px solid var(--blue);border-radius:80px 5px 80px 5px;background:var(--blue-light)}
-.map-frame iframe{display:block;width:100%;height:300px;border:0;pointer-events:none}
-.location-name{font-size:30px;color:var(--blue-dark)}
-.map-note,.gift-note{font-size:14px;color:var(--muted);margin-top:16px}
+.gift-note{font-size:14px;color:var(--muted);margin-top:16px}
 .gift-accounts{display:grid;gap:22px;margin-top:28px}
 .gift-accounts .bank-card{margin:0;padding:25px 18px;border:1px solid var(--line);border-radius:12px;background:#ffffffb3}
 .bank-logo{width:120px;height:35px;object-fit:contain;margin:0 auto 18px}
-.bank-number{display:block;font-size:26px;letter-spacing:3px;overflow-wrap:anywhere}
+.bank-name{display:block;color:#07539a;font:800 34px/35px var(--sans);letter-spacing:1px}
 .gift-accounts .bank-holder{margin-top:8px}
 .gift-confirmation{margin-top:30px;padding-top:28px;border-top:1px solid var(--line)}
 .gift-confirmation h3{font-size:29px}
@@ -178,14 +175,9 @@ h1 em{font-size:.6em;color:var(--blue)}
 .bank-card p{font-size:14px;color:var(--muted)}
 .bank-card .button{margin-top:24px}
 .bank-card>small{font-size:13px;display:block;margin-top:14px}
-.gallery{display:grid;gap:25px;margin-top:30px}
-.gallery-item{background:transparent;border:0;padding:0;color:var(--ink);text-align:left}
-.gallery-item img{width:100%;max-height:350px;object-fit:cover;border-radius:100px 100px 0 0}
-.gallery-item>span{display:block;font:italic 24px var(--serif);margin-top:12px}
 dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:45px;max-width:min(900px,95vw)}
 dialog::backdrop{background:#19334acc;backdrop-filter:blur(8px)}
 dialog img{max-height:75vh;margin:auto;object-fit:contain}
-dialog figcaption{font:italic 24px var(--serif);margin-top:15px;text-align:center}
 dialog button{border:0;background:var(--paper);color:var(--blue-dark);font-size:32px;position:absolute;width:40px;height:40px}
 .lightbox-close{right:0;top:0}
 .lightbox-prev{left:0;top:45%}
@@ -287,7 +279,6 @@ h1{font-size:clamp(44px,14vw,70px);white-space:normal;line-height:1.05}
 .guest-card strong{margin:5px 0}
 .cover-apology{margin-top:10px}
 .closing-couple{max-width:100%;height:auto;aspect-ratio:3/4}
-.map-frame iframe{height:clamp(200px,35vh,300px);height:clamp(200px,35svh,300px)}
 .invitation-nav{bottom:max(10px,env(safe-area-inset-bottom,0px));padding-bottom:8px}
 .music-toggle{bottom:calc(98px + env(safe-area-inset-bottom,0px));right:max(20px,env(safe-area-inset-right,0px),calc((100vw - 520px)/2))}
 #toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
@@ -328,12 +319,9 @@ h1{font-size:clamp(44px,14vw,70px);white-space:normal;line-height:1.05}
 .countdown{margin:6px 0;gap:8px}
 .countdown>div{min-width:40px}
 .countdown b{font-size:32px}
-.countdown span,#countdown-label{font-size:12px}
+.countdown span,.countdown-label{font-size:12px}
 
-.map-frame{margin:var(--page-gap) 0;border-radius:50px 5px 50px 5px}
-.map-frame iframe{height:clamp(180px,27svh,290px)}
-.location-name{font-size:clamp(25px,6.5vw,32px)}
-.map-note,.gift-note{font-size:13px;margin-top:var(--page-gap)}
+.gift-note{font-size:13px;margin-top:var(--page-gap)}
 
 .family-label{margin:calc(2 * var(--page-gap)) auto var(--page-gap)}
 .host-family{font-size:clamp(21px,5.5vw,27px);line-height:1.35}
@@ -347,12 +335,13 @@ h1{font-size:clamp(44px,14vw,70px);white-space:normal;line-height:1.05}
 .prayer-section blockquote p{font-size:clamp(21px,5.5vw,27px);line-height:1.4;margin-bottom:var(--page-gap)}
 .prayer-section cite{font-size:21px;margin-top:var(--page-gap)}
 
-.gift-accounts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:var(--page-gap)}
-.gift-accounts .bank-card{min-width:0;padding:14px 8px;display:flex;flex-direction:column;align-items:center}
-.bank-logo{width:80px;height:24px;margin-bottom:8px}
-.bank-card>strong{font-size:22px;letter-spacing:1px;line-height:1.35;margin:4px 0}
-.gift-accounts .bank-holder{font-size:13px;line-height:1.45;margin:4px 0 10px}
-.gift-accounts .button{width:100%;margin-top:auto;padding-inline:6px;font-size:12px}
+.gift-accounts{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:var(--page-gap)}
+.gift-accounts .bank-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:10px 12px;text-align:left}
+.bank-logo{width:64px;height:21px;margin:0}
+.bank-name{font-size:23px;line-height:21px}
+.bank-card>strong{grid-column:1/-1;grid-row:2;font-size:clamp(19px,5.6vw,24px);letter-spacing:1px;line-height:1.3;margin:0;font-variant-numeric:tabular-nums}
+.gift-accounts .bank-holder{grid-column:1/-1;font-size:13px;line-height:1.4;margin:0}
+.gift-accounts .bank-card .button{grid-column:2;grid-row:1;margin:0;padding:5px 10px;font-size:12px}
 .gift-confirmation{margin-top:var(--page-gap);padding-top:var(--page-gap)}
 .gift-confirmation h3{font-size:25px}
 .gift-confirmation .contact-phone{font-size:21px;margin:6px 0}
@@ -369,10 +358,6 @@ h1{font-size:clamp(44px,14vw,70px);white-space:normal;line-height:1.05}
 .closing-names{font-size:clamp(42px,11vw,60px);line-height:1.1;margin-bottom:var(--page-gap)}
 .closing-names em{font-size:.65em}
 .footer-date{font-size:13px;letter-spacing:3px;margin-top:var(--page-gap)}
-.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--page-gap);margin-top:var(--page-gap)}
-.gallery-item{min-width:0}
-.gallery-item img{height:clamp(130px,22svh,240px);border-radius:50px 50px 0 0}
-.gallery-item>span{font-size:20px;margin-top:6px}
 }
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
@@ -396,3 +381,45 @@ h1{font-size:clamp(44px,14vw,70px);white-space:normal;line-height:1.05}
 .skip-link{clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
 
 .skip-link:focus{clip-path:none;width:auto;height:auto;overflow:visible}
+
+#akad .date-day{margin-bottom:.24em}
+#akad .event-location{margin-top:12px}
+.credit{margin:18px auto 0;font:italic 19px/1.3 var(--serif);color:var(--blue-dark)}
+@media(max-width:900px){
+  .credit{font-size:17px}
+  .event-section .invitation-copy{line-height:1.45}
+}
+
+ /* Paired album prints with a narrow gold inner border. */
+.gallery{
+  --print:min(43%,clamp(104px,17svh,190px));
+  display:grid;
+  grid-template-columns:repeat(2,var(--print));
+  justify-content:center;
+  gap:clamp(14px,2svh,22px) 6%;
+  margin:clamp(20px,3svh,32px) auto 0;
+}
+.gallery-item{
+  position:relative;
+  aspect-ratio:1;
+  min-width:0;
+  padding:7%;
+  background:#fffefa;
+  border:1px solid #d6c6a3;
+  box-shadow:0 5px 10px #29445c21,0 1px 2px #29445c18;
+  transform:rotate(-3deg);
+  transition:transform .25s ease;
+}
+.gallery-item:nth-child(even){transform:rotate(3deg)}
+.gallery-item:nth-child(3){transform:rotate(2deg)}
+.gallery-item:nth-child(4){transform:rotate(-2deg)}
+.gallery-item::before{content:'';position:absolute;inset:4%;border:1px solid #d4ba80;pointer-events:none}
+.gallery-item::after{
+  content:'';position:absolute;left:32%;top:-5%;width:36%;height:10%;
+  background:repeating-linear-gradient(115deg,#b7d0e4cc 0 3px,#c6dcedcc 3px 6px);
+  transform:rotate(-5deg);
+}
+.gallery-item:nth-child(even)::after{transform:rotate(6deg)}
+.gallery-item img{width:100%;height:100%;object-fit:contain}
+@media(hover:hover){.gallery-item:hover{transform:scale(1.05);z-index:1}}
+.gallery-item:focus-visible{transform:rotate(0);z-index:1}

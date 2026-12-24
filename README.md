@@ -9,7 +9,7 @@ Situs undangan berbahasa Indonesia, responsif, tanpa Node.js atau framework. Nam
 
 Tampilan menggunakan **dusty blue, biru muda, putih, dan emas**, dengan ilustrasi pasangan adat Bugis serta bingkai bunga asli dari pemilik. Nama panggilan mengikuti undangan cetak: **Khaiz & Ani**. Setiap bagian menampilkan bingkai dari empat arah, diikuti teks yang muncul bertahap. Animasi dinonaktifkan untuk pengunjung yang memilih reduced motion.
 
-Detail resepsi mengikuti undangan cetak: **Minggu, 24 Januari 2027, pukul 11.00–14.00 WITA**, di **UNHAS Hotel & Convention**, Jl. Perintis Kemerdekaan Km 10, Kampus UNHAS Tamalanrea, Kota Makassar. Informasi orang tua, keluarga yang mengundang, dan Q.S. Ar-Rum: 21 sudah dimasukkan. Acara akad contoh dihapus karena tidak tercantum pada sumber.
+Detail resepsi mengikuti undangan cetak: **Minggu, 24 Januari 2027, pukul 11.00–14.00 WITA**, di **UNHAS Hotel & Convention**, Jl. Perintis Kemerdekaan Km 10, Kampus UNHAS Tamalanrea, Kota Makassar. Informasi orang tua, keluarga yang mengundang, dan Q.S. Ar-Rum: 21 sudah dimasukkan. Akad dan resepsi pertama berlangsung Sabtu, 23 Januari 2027 di Parang Labbua, Takalar. Acara dimulai pukul 10.30 WITA hingga selesai. Kalender Takalar hanya mencantumkan waktu mulai. Formulir kehadiran tetap merujuk pada resepsi UNHAS.
 
 ## Coba sekarang
 
@@ -30,10 +30,10 @@ Untuk mengelola tamu, buka **tools/guests.html** dengan klik ganda, lalu pilih *
 - Nama penerima personal melalui `?guest=TOKEN`; tidak menampilkan daftar tamu lain.
 - Nama lengkap mempelai dan orang tua, keluarga, resepsi, hitung mundur, peta, dan unduhan kalender `.ics`.
 - Galeri opsional dengan tampilan foto besar dan dukungan keyboard. Disembunyikan saat daftar foto kosong.
-- Halaman Wedding Gift menampilkan dua kartu BNI dengan nomor `XXXXXX`. Tombol salin rekening aktif otomatis setelah nomor asli diisi.
+- Wedding Gift menampilkan rekening BRI Mariani dan BNI Khawaritzmi Abdallah Ahmad dengan tombol salin.
 - Nomor **082194905095** dengan tombol salin untuk mengirim ucapan dan konfirmasi melalui aplikasi pesan.
 - Tombol **Hadir** mengirim konfirmasi di latar belakang melalui FormSubmit ke **abdallahkhawaritzmi@gmail.com**. Tamu tetap berada di undangan dan hanya melihat status konfirmasi.
-- Halaman lokasi menampilkan peta UNHAS Hotel & Convention. Peta dan tombol **Buka Google Maps** membuka petunjuk arah; pada ponsel, tautan menggunakan Google Maps bila aplikasinya tersedia dan diizinkan perangkat.
+- Tombol **Lihat lokasi acara** di masing-masing halaman membuka tautan Google Maps untuk Takalar atau UNHAS.
 - Situs tetap statis di GitHub Pages tanpa database atau Supabase. Pengiriman notifikasi ditangani FormSubmit.
 - Tema biru dan emas, font serta gambar lokal, bingkai animasi per bagian, navigasi aktif, dan dukungan reduced motion.
 - Musik opsional milik Anda, diputar hanya setelah tombol musik ditekan.
@@ -54,21 +54,21 @@ Edit **public/config.js**. Tidak perlu mengubah HTML atau JavaScript aplikasi:
 | `gallery` | Daftar foto opsional, kosong untuk menyembunyikan galeri |
 | `families` | Keluarga yang mengundang dan turut mengundang |
 | `photosAreSamples` | `false` sesudah memasukkan foto asli |
-| `bankAccounts` | Dua rekening BNI: ubah `number: 'XXXXXX'` menjadi nomor asli sebagai **teks**, lalu periksa nama pemilik |
+| `bankAccounts` | Nomor rekening BRI dan BNI disimpan sebagai teks agar nol di depan tetap ada |
 | `attendance.email` | Alamat penerima notifikasi kehadiran melalui FormSubmit; perlu diaktifkan sebelum dibagikan |
 | `attendance.formUrl` | Alamat publik undangan untuk mengidentifikasi satu formulir yang sama dari preview dan tautan tamu personal |
-| `location` | URL peta yang ditampilkan dan tautan petunjuk arah Google Maps |
+| akad | Tanggal akad, nama acara, alamat dan tautan peta Takalar |
 | `music` | Berkas MP3, misalnya `assets/music.mp3`; kosong berarti tanpa musik |
 | `sample` | `false` untuk detail acara asli |
 | `contact.phone` | Nomor telepon tujuan ucapan, sebagai teks |
 
-Taruh foto Anda di **public/assets/** lalu isi `gallery` di `config.js` bila ingin mengaktifkan galeri. Aset utama saat ini adalah `couple-blue-gold.png` dan `floral-frame-blue.png`, disalin dari gambar yang diberikan pemilik. Jangan memakai `/assets/...` dengan garis miring di awal, agar tetap berfungsi pada alamat proyek GitHub Pages seperti `/wedding/`.
+Taruh foto Anda di **public/assets/** lalu isi `gallery` di `config.js` bila ingin mengaktifkan galeri. Aset utama saat ini adalah `couple-shoes.png` dan `floral-frame-blue.png`, disalin dari gambar yang diberikan pemilik. Jangan memakai `/assets/...` dengan garis miring di awal, agar tetap berfungsi pada alamat proyek GitHub Pages seperti `/wedding/`.
 
 Warna, ukuran, dan tata letak lebih lanjut ada di **public/styles.css**. Semua warna utama memakai variabel CSS di bagian atas.
 
 Layout HP mengikuti lebar dan tinggi viewport, dengan acuan desain **9:19,5 (1080 × 2340)** dan **9:20 (1080 × 2400)**. Ukuran piksel tersebut bukan ukuran halaman yang dikunci: pada kepadatan layar 3×, ukurannya setara dengan viewport CSS 360 × 780 atau 360 × 800. Sampul, ilustrasi, dan jarak menyesuaikan ruang layar; bagian panjang tetap dapat digulir. Area aman untuk notch dan indikator Home ikut diperhitungkan.
 
-Seluruh halaman isi juga menggunakan ukuran teks, jarak, dan ornamen yang menyesuaikan viewport. Dengan konten saat ini, setiap halaman muat dalam satu layar HP pada ukuran uji 360 × 780 hingga 430 × 932, di atas navigasi bawah. Daftar **Turut Mengundang** dan formulir **Konfirmasi Kehadiran** memiliki halaman serta tombol navigasi tersendiri; kartu rekening berdampingan pada HP. Jika daftar keluarga, galeri, atau teks ditambah, atau layar lebih pendek, halaman tetap dapat memanjang dan digulir tanpa memotong isi.
+Seluruh halaman isi juga menggunakan ukuran teks, jarak, dan ornamen yang menyesuaikan viewport. Dengan konten saat ini, setiap halaman muat dalam satu layar HP pada ukuran uji 360 × 780 hingga 430 × 932, di atas navigasi bawah. Daftar **Turut Mengundang** dan formulir **Konfirmasi Kehadiran** memiliki halaman serta tombol navigasi tersendiri; kartu rekening disusun vertikal pada HP. Jika daftar keluarga, galeri, atau teks ditambah, atau layar lebih pendek, halaman tetap dapat memanjang dan digulir tanpa memotong isi.
 
 ## Ganti 800 tamu dan bagikan tautan
 
@@ -87,6 +87,8 @@ Daftar tamu asli bisa diisi nanti. Buka `tools/guests.html`, impor CSV, ubah ata
 **Privasi:** nama dalam JSON undangan yang dipublikasikan bukan data rahasia. Berkas repositori publik dapat dilihat siapa saja, dan tautan personal dapat diteruskan. Jangan masukkan alamat rumah atau data sensitif dalam daftar tamu. CSV sumber tetap lokal; hanya JSON hasil build yang diperlukan situs.
 
 ## Ucapan dan konfirmasi
+
+Jika FormSubmit meminta aktivasi, pemilik perlu membuka email **Activate Form** untuk domain undangan. Saat pengiriman gagal, tamu bisa memilih **Konfirmasi lewat WhatsApp**. Pesan berisi nama, jumlah tamu dan detail resepsi UNHAS. Tamu tetap perlu menekan Kirim di WhatsApp. Membuka WhatsApp tidak menandai formulir sebagai berhasil.
 
 Tamu dapat menyalin nomor **082194905095**, lalu mengirim pesan melalui aplikasi pesan mereka dengan menyertakan nama. Nomor yang sama tersedia di halaman Wedding Gift untuk konfirmasi transfer.
 
@@ -116,7 +118,7 @@ Workflow hanya menerbitkan `public/`; tidak menjalankan build tamu. Selalu jalan
 
 - Periksa kembali tanggal, jam, lokasi, nama keluarga, dan tautan peta terhadap undangan cetak.
 - Tambahkan foto milik Anda pada `gallery` jika diperlukan.
-- Ganti kedua nomor `XXXXXX` di `bankAccounts` dengan nomor asli dan verifikasi nama pemiliknya.
+- Periksa nomor rekening dan nama pemiliknya.
 - Ganti nama contoh, bangun ulang JSON, dan ekspor tautan personal dari editor.
 - Uji satu undangan personal, satu tautan salah, tombol salin nomor telepon dan rekening, kalender, serta galeri pada ponsel.
 - Nomor kontak dan semua detail acara harus benar sebelum tautan dibagikan.
