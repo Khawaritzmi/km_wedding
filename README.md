@@ -9,7 +9,7 @@ Situs undangan berbahasa Indonesia, responsif, tanpa Node.js atau framework. Nam
 
 Tampilan menggunakan **dusty blue, biru muda, putih, dan emas**, dengan ilustrasi pasangan adat Bugis serta bingkai bunga asli dari pemilik. Nama panggilan mengikuti undangan cetak: **Khaiz & Ani**. Setiap bagian menampilkan bingkai dari empat arah, diikuti teks yang muncul bertahap. Animasi dinonaktifkan untuk pengunjung yang memilih reduced motion.
 
-Detail resepsi mengikuti undangan cetak: **Minggu, 24 Januari 2027, pukul 11.00–14.00 WITA**, di **UNHAS Hotel & Convention**, Jl. Perintis Kemerdekaan Km 10, Kampus UNHAS Tamalanrea, Kota Makassar. Informasi orang tua, keluarga yang mengundang, dan Q.S. Ar-Rum: 21 sudah dimasukkan. Akad dan resepsi pertama berlangsung Sabtu, 23 Januari 2027 di Parang Labbua, Takalar. Acara dimulai pukul 10.30 WITA hingga selesai. Kalender Takalar hanya mencantumkan waktu mulai. Formulir kehadiran tetap merujuk pada resepsi UNHAS.
+Detail resepsi mengikuti undangan cetak: **Minggu, 24 Januari 2027, pukul 11.00–14.00 WITA**, di **UNHAS Hotel & Convention**, Jl. Perintis Kemerdekaan Km 10, Kampus UNHAS Tamalanrea, Kota Makassar. Informasi orang tua, keluarga yang mengundang, dan Q.S. Ar-Rum: 21 sudah dimasukkan. Akad dan resepsi pertama berlangsung Sabtu, 23 Januari 2027 di Parang Labbua, Takalar. Acara dimulai pukul 10.30 WITA hingga selesai. Kalender Takalar hanya mencantumkan waktu mulai. Tamu memilih Takalar, UNHAS atau keduanya. Jika memilih keduanya, jumlah tamu berlaku untuk masing-masing acara.
 
 ## Coba sekarang
 
@@ -70,17 +70,17 @@ Layout HP mengikuti lebar dan tinggi viewport, dengan acuan desain **9:19,5 (108
 
 Seluruh halaman isi juga menggunakan ukuran teks, jarak, dan ornamen yang menyesuaikan viewport. Dengan konten saat ini, setiap halaman muat dalam satu layar HP pada ukuran uji 360 × 780 hingga 430 × 932, di atas navigasi bawah. Daftar **Turut Mengundang** dan formulir **Konfirmasi Kehadiran** memiliki halaman serta tombol navigasi tersendiri; kartu rekening disusun vertikal pada HP. Jika daftar keluarga, galeri, atau teks ditambah, atau layar lebih pendek, halaman tetap dapat memanjang dan digulir tanpa memotong isi.
 
-## Ganti 800 tamu dan bagikan tautan
+## Ganti Nama Tamu dan bagikan tautan
 
 1. Buka `tools/guests.html`, impor `data/guests.csv`.
 2. Ubah nama dan `max_party` (1–10). Token jangan diganti jika tautan sudah dibagikan. Daftar juga bisa diedit di spreadsheet; pertahankan format token sebagai teks.
 3. Unduh daftar, lalu simpan sebagai `data/guests.csv` menggantikan berkas sebelumnya.
-4. Jalankan `python scripts/build.py` untuk membuat JSON undangan. Setiap tamu akan mendapat berkas undangan sendiri di `public/invitations/`.
+4. Klik dua kali **PERBARUI-TAMU.cmd** atau jalankan `python scripts/build.py` untuk memperbarui undangan. Setiap tamu akan mendapat berkas undangan sendiri di `public/invitations/`.
 5. Unggah ulang `public/`, masukkan alamat situs pada editor tamu, dan ekspor atau salin tautannya.
 
 Untuk menghapus tamu, hapus barisnya di CSV dan bangun ulang. Build mengganti JSON undangan yang dihasilkan sebelumnya. Jangan mengganti token setelah tautan dibagikan.
 
-Daftar tamu asli bisa diisi nanti. Buka `tools/guests.html`, impor CSV, ubah atau tambah nama, lalu simpan hasilnya ke `data/guests.csv`. Jalankan `python scripts/build.py` dan unggah ulang situs. Editor dapat mengekspor tautan unik untuk setiap orang, berbentuk `https://USERNAME.github.io/REPOSITORY/?guest=TOKEN`.
+Mengedit **Nama tamu** saat mengisi formulir hanya mengubah nama pada konfirmasi. Untuk memperbarui nama di sampul, gunakan editor tamu dan pertahankan token yang sama agar tautan lama tetap berlaku.
 
 `python scripts/build.py --generate` hanya untuk menghasilkan daftar contoh pertama kali dan menolak menimpa daftar yang sudah ada.
 
@@ -88,11 +88,11 @@ Daftar tamu asli bisa diisi nanti. Buka `tools/guests.html`, impor CSV, ubah ata
 
 ## Ucapan dan konfirmasi
 
-Jika FormSubmit meminta aktivasi, pemilik perlu membuka email **Activate Form** untuk domain undangan. Saat pengiriman gagal, tamu bisa memilih **Konfirmasi lewat WhatsApp**. Pesan berisi nama, jumlah tamu dan detail resepsi UNHAS. Tamu tetap perlu menekan Kirim di WhatsApp. Membuka WhatsApp tidak menandai formulir sebagai berhasil.
+Jika FormSubmit meminta aktivasi, pemilik perlu membuka email **Activate Form** untuk domain undangan. Saat pengiriman gagal, tamu bisa memilih **Konfirmasi lewat WhatsApp**. Pesan berisi nama, jumlah tamu dan detail acara yang dipilih. Tamu tetap perlu menekan Kirim di WhatsApp. Membuka WhatsApp tidak menandai formulir sebagai berhasil.
 
 Tamu dapat menyalin nomor **082194905095**, lalu mengirim pesan melalui aplikasi pesan mereka dengan menyertakan nama. Nomor yang sama tersedia di halaman Wedding Gift untuk konfirmasi transfer.
 
-Tombol **Hadir** mengirim nama, jumlah tamu, status Hadir, detail acara, dan waktu konfirmasi melalui permintaan HTTPS ke FormSubmit. FormSubmit meneruskan notifikasi ke **abdallahkhawaritzmi@gmail.com**. Untuk undangan personal, nama otomatis diambil dari JSON undangan, dan pilihan jumlah tamu mengikuti batas undangannya. Untuk tautan umum, tamu mengisi nama terlebih dahulu. Tidak ada aplikasi email, draf, ataupun tautan email yang ditampilkan kepada tamu.
+Tombol **Hadir** mengirim nama, jumlah tamu, status Hadir, detail acara, dan waktu konfirmasi melalui permintaan HTTPS ke FormSubmit. FormSubmit meneruskan notifikasi ke **abdallahkhawaritzmi@gmail.com**. Untuk undangan personal, nama otomatis terisi sesuai sampul dan bisa diedit tanpa mengubah sampul, dan pilihan jumlah tamu mengikuti batas undangannya. Untuk tautan umum, tamu mengisi nama terlebih dahulu. Tidak ada aplikasi email, draf, ataupun tautan email yang ditampilkan kepada tamu.
 
 Selama mengirim, tombol dinonaktifkan untuk mencegah kiriman ganda. Pesan berhasil hanya muncul setelah layanan menerima permintaan dengan respons sukses; penolakan, respons aktivasi, gangguan jaringan, dan batas waktu menampilkan pesan gagal yang dapat dicoba kembali. Konfirmasi yang berhasil disimpan di browser agar memuat ulang undangan tidak mengirim ulang secara tidak sengaja. Penyimpanan browser bukan database tamu dan tidak mencegah kiriman ulang dari perangkat lain. Keberhasilan respons layanan tidak membuktikan email sudah masuk Inbox.
 
