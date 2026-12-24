@@ -293,6 +293,88 @@ h1{font-size:clamp(44px,14vw,70px);white-space:normal;line-height:1.05}
 #toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 }
 
+/* Every inner page uses the same viewport-aware spacing and readable type.
+   Longer configured content can still extend the page without being clipped. */
+@media(max-width:900px){
+.scene:not(.cover){--page-gap:clamp(8px,1.3svh,14px);padding-block-start:max(clamp(64px,8svh,88px),env(safe-area-inset-top,0px));padding-block-end:max(clamp(112px,14svh,150px),calc(94px + env(safe-area-inset-bottom,0px)));padding-inline:max(clamp(32px,9vw,56px),env(safe-area-inset-left,0px)) max(clamp(32px,9vw,56px),env(safe-area-inset-right,0px))}
+.scene:not(.cover) .frame-bl,.scene:not(.cover) .frame-br{width:72%}
+.scene:not(.cover) .frame-bl{right:auto}
+.scene:not(.cover) .frame-br{left:auto}
+.scene:not(.cover) .scene-content>.eyebrow{font-size:clamp(10px,2.8vw,12px);letter-spacing:1.3px;margin-bottom:var(--page-gap)}
+.scene:not(.cover) h2{font-size:clamp(32px,8.5vw,43px);letter-spacing:-1px}
+.scene:not(.cover) .greeting{font-size:clamp(22px,5.8vw,28px);letter-spacing:-.5px}
+.scene:not(.cover) .invitation-copy{font-size:clamp(14px,3.6vw,16px);line-height:1.6;margin:var(--page-gap) auto}
+.scene:not(.cover) .small-label{font-size:clamp(11px,2.9vw,13px);letter-spacing:1px}
+.scene:not(.cover) .gold-divider{font-size:18px;width:120px;margin:var(--page-gap) auto}
+.scene:not(.cover) .closing-line{font-size:clamp(20px,5.2vw,25px);line-height:1.3}
+.scene:not(.cover) .button{min-height:44px;padding:9px 14px;font-size:13px}
+.invitation-nav a{min-width:54px;padding-inline:7px}
+
+.couple-names{margin:var(--page-gap) 0}
+.couple-names h3{font-size:clamp(24px,6.4vw,32px);line-height:1.12;margin:6px auto}
+.couple-names p{font-size:clamp(13px,3.4vw,15px);line-height:1.5}
+.couple-and{font-size:34px;line-height:1;margin:6px 0}
+
+.scene.event-section{--page-gap:clamp(7px,1svh,12px)}
+.event-date-display{margin:var(--page-gap) auto}
+.date-weekday,.date-month{font-size:12px;letter-spacing:2px}
+.date-day{font-size:clamp(58px,8svh,82px);margin:4px 0}
+.event-card h3{font-size:clamp(25px,6.5vw,32px)}
+.event-time{font-size:14px;margin:6px 0 var(--page-gap)}
+.event-location{padding-top:var(--page-gap)}
+.event-location strong{font-size:14px}
+.event-location p{font-size:14px;line-height:1.5;margin:6px 0 var(--page-gap)}
+.countdown-block{margin:var(--page-gap) 0}
+.countdown{margin:6px 0;gap:8px}
+.countdown>div{min-width:40px}
+.countdown b{font-size:32px}
+.countdown span,#countdown-label{font-size:12px}
+
+.map-frame{margin:var(--page-gap) 0;border-radius:50px 5px 50px 5px}
+.map-frame iframe{height:clamp(180px,27svh,290px)}
+.location-name{font-size:clamp(25px,6.5vw,32px)}
+.map-note,.gift-note{font-size:13px;margin-top:var(--page-gap)}
+
+.family-label{margin:calc(2 * var(--page-gap)) auto var(--page-gap)}
+.host-family{font-size:clamp(21px,5.5vw,27px);line-height:1.35}
+.family-separator{font-size:28px;margin:6px 0}
+.additional-hosts{margin-top:calc(2 * var(--page-gap))}
+.additional-hosts p,.additional-hosts p:first-child{font-size:clamp(14px,3.6vw,16px);line-height:1.6;margin-bottom:calc(1.5 * var(--page-gap))}
+.additional-hosts small{font-size:13px;line-height:1.5;margin-top:4px}
+.family-signoff{font-size:26px;margin-top:var(--page-gap)}
+
+.prayer-ornament{font-size:44px;margin:var(--page-gap) 0}
+.prayer-section blockquote p{font-size:clamp(21px,5.5vw,27px);line-height:1.4;margin-bottom:var(--page-gap)}
+.prayer-section cite{font-size:21px;margin-top:var(--page-gap)}
+
+.gift-accounts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:var(--page-gap)}
+.gift-accounts .bank-card{min-width:0;padding:14px 8px;display:flex;flex-direction:column;align-items:center}
+.bank-logo{width:80px;height:24px;margin-bottom:8px}
+.bank-card>strong{font-size:22px;letter-spacing:1px;line-height:1.35;margin:4px 0}
+.gift-accounts .bank-holder{font-size:13px;line-height:1.45;margin:4px 0 10px}
+.gift-accounts .button{width:100%;margin-top:auto;padding-inline:6px;font-size:12px}
+.gift-confirmation{margin-top:var(--page-gap);padding-top:var(--page-gap)}
+.gift-confirmation h3{font-size:25px}
+.gift-confirmation .contact-phone{font-size:21px;margin:6px 0}
+
+.contact-card{margin:var(--page-gap) 0;padding:calc(1.5 * var(--page-gap)) 0}
+.contact-card strong{font-size:24px;margin:var(--page-gap) 0}
+.contact-card p{font-size:14px;line-height:1.6;margin-top:var(--page-gap)}
+.attendance-form{margin:var(--page-gap) 0;padding:var(--page-gap) 0}
+.attendance-form label{margin:var(--page-gap) 0 5px}
+.attendance-form>.button{margin-top:calc(1.5 * var(--page-gap))}
+.attendance-status{margin-top:var(--page-gap)}
+
+.closing-couple{width:auto;max-width:100%;height:clamp(160px,27svh,300px);margin:var(--page-gap) auto}
+.closing-names{font-size:clamp(42px,11vw,60px);line-height:1.1;margin-bottom:var(--page-gap)}
+.closing-names em{font-size:.65em}
+.footer-date{font-size:13px;letter-spacing:3px;margin-top:var(--page-gap)}
+.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--page-gap);margin-top:var(--page-gap)}
+.gallery-item{min-width:0}
+.gallery-item img{height:clamp(130px,22svh,240px);border-radius:50px 50px 0 0}
+.gallery-item>span{font-size:20px;margin-top:6px}
+}
+
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .motion-ready .scene:not(.in-view) .frame-piece,.motion-ready .scene:not(.in-view) .reveal{opacity:1;transform:none}

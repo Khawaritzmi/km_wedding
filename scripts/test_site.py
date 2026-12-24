@@ -237,7 +237,8 @@ def run():
                 assert page.locator('#home').bounding_box()['height'] <= 845
                 open_invitation(page)
                 page.screenshot(path=str(results / 'mobile.png'), full_page=True)
-                for section in ['mempelai', 'acara', 'lokasi', 'keluarga', 'doa', 'hadiah', 'ucapan']:
+                for section in ['mempelai', 'acara', 'lokasi', 'keluarga', 'turut-mengundang',
+                                'doa', 'hadiah', 'ucapan', 'kehadiran', 'penutup']:
                     page.locator('#' + section).scroll_into_view_if_needed()
                     page.locator('#' + section).screenshot(path=str(results / ('mobile-' + section + '.png')))
         # Modern portrait references at DPR 3: 360x780 / 800 map to 1080x2340 / 2400.
@@ -259,6 +260,22 @@ def run():
                 mobile.screenshot(path=str(results / f'mobile-{width}x{height}.png'))
             open_invitation(mobile)
             assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            # Check every page, including its last control/text, above the fixed nav.
+            for scene in mobile.locator('.scene:not([hidden])').all():
+                scene_id = scene.get_attribute('id')
+                scene.evaluate("s => s.scrollIntoView({behavior:'instant', block:'start'})")
+                mobile.wait_for_function('(id) => Math.abs(document.getElementById(id).getBoundingClientRect().top) < 2', arg=scene_id)
+                bounds = scene.bounding_box()
+                content = scene.locator('.scene-content').bounding_box()
+                nav = mobile.locator('.invitation-nav').bounding_box()
+                assert abs(bounds['height'] - height) <= 1, f'{scene_id} exceeds {width}x{height}: {bounds}'
+                assert content['y'] >= 0 and content['y'] + content['height'] <= nav['y'] - 8, f'Obscured content: {scene_id} at {width}x{height}'
+                assert scene.locator('.scene-content').evaluate('el => el.scrollWidth <= el.clientWidth + 1'), f'Content overflow: {scene_id}'
+                if width == 360 and height == 780:
+                    mobile.screenshot(path=str(results / f'mobile-360x780-{scene_id}.png'))
+            for section in ['turut-mengundang', 'kehadiran']:
+                mobile.locator(f'.invitation-nav a[href="#{section}"]').click()
+                expect(mobile.locator(f'.invitation-nav a[href="#{section}"]')).to_have_attribute('aria-current', 'location')
         # Browser viewport changes and rotation must reflow without a reload.
         mobile.goto(base)
         mobile.set_viewport_size({'width': 360, 'height': 700})
@@ -269,7 +286,7 @@ def run():
             mobile.locator('#open-invitation').scroll_into_view_if_needed()
             expect(mobile.locator('#open-invitation')).to_be_in_viewport(ratio=1)
         mobile_context.close()
-        print('PASS: mobile portrait ratios, DPR 3, viewport resize, landscape and short screens')
+        print('PASS: every mobile page fits portrait viewports above navigation, DPR 3, resize, landscape and short screens')
         # Text still fits when the guest has a long name, and without animation APIs.
         page.set_viewport_size({'width': 320, 'height': 700})
         page.goto(base)
@@ -320,9 +337,18 @@ def run():
         touch_page.on('pageerror', lambda error: errors.append(str(error)))
         touch_page.goto(base)
         open_invitation(touch_page)
-        touch_page.locator('.invitation-nav a[href="#keluarga"]').click()
-        touch_page.evaluate('window.scrollTo({top:document.querySelector("#keluarga").offsetTop+document.querySelector("#keluarga").offsetHeight-innerHeight,behavior:"instant"})')
-        touch_page.wait_for_function('Math.abs(document.querySelector("#keluarga").getBoundingClientRect().bottom - innerHeight) < 2')
+        # Deliberately lengthen the configurable hosts list to exercise scrolling
+        # beyond one viewport without shrinking or clipping extra family names.
+        touch_page.locator('#additional-hosts').evaluate('''el => {
+            for (let i = 0; i < 12; i++) {
+                const p = document.createElement('p');
+                p.textContent = 'Keluarga besar beserta seluruh kerabat yang turut mengundang dan memberikan doa restu.';
+                el.append(p);
+            }
+        }''')
+        touch_page.locator('.invitation-nav a[href="#turut-mengundang"]').click()
+        touch_page.evaluate('window.scrollTo({top:document.querySelector("#turut-mengundang").offsetTop+document.querySelector("#turut-mengundang").offsetHeight-innerHeight,behavior:"instant"})')
+        touch_page.wait_for_function('Math.abs(document.querySelector("#turut-mengundang").getBoundingClientRect().bottom - innerHeight) < 2')
         cdp = touch_context.new_cdp_session(touch_page)
         def swipe_up():
             cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 200, 'y': 600}]})
@@ -332,10 +358,10 @@ def run():
         swipe_up()
         touch_page.wait_for_timeout(900)  # Let native momentum finish before checking the landing.
         assert abs(touch_page.locator('#doa').bounding_box()['y']) < 2
-        touch_page.locator('.invitation-nav a[href="#keluarga"]').click()
+        touch_page.locator('.invitation-nav a[href="#turut-mengundang"]').click()
         swipe_up()
         touch_page.wait_for_timeout(900)
-        bounds = touch_page.locator('#keluarga').bounding_box()
+        bounds = touch_page.locator('#turut-mengundang').bounding_box()
         assert bounds['y'] < 0 and bounds['y'] + bounds['height'] >= 843
         touch_page.locator('.family-signoff').scroll_into_view_if_needed()
         expect(touch_page.locator('.family-signoff')).to_be_in_viewport()

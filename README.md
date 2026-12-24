@@ -68,6 +68,8 @@ Warna, ukuran, dan tata letak lebih lanjut ada di **public/styles.css**. Semua w
 
 Layout HP mengikuti lebar dan tinggi viewport, dengan acuan desain **9:19,5 (1080 × 2340)** dan **9:20 (1080 × 2400)**. Ukuran piksel tersebut bukan ukuran halaman yang dikunci: pada kepadatan layar 3×, ukurannya setara dengan viewport CSS 360 × 780 atau 360 × 800. Sampul, ilustrasi, dan jarak menyesuaikan ruang layar; bagian panjang tetap dapat digulir. Area aman untuk notch dan indikator Home ikut diperhitungkan.
 
+Seluruh halaman isi juga menggunakan ukuran teks, jarak, dan ornamen yang menyesuaikan viewport. Dengan konten saat ini, setiap halaman muat dalam satu layar HP pada ukuran uji 360 × 780 hingga 430 × 932, di atas navigasi bawah. Daftar **Turut Mengundang** dan formulir **Konfirmasi Kehadiran** memiliki halaman serta tombol navigasi tersendiri; kartu rekening berdampingan pada HP. Jika daftar keluarga, galeri, atau teks ditambah, atau layar lebih pendek, halaman tetap dapat memanjang dan digulir tanpa memotong isi.
+
 ## Ganti 800 tamu dan bagikan tautan
 
 1. Buka `tools/guests.html`, impor `data/guests.csv`.

@@ -33,7 +33,7 @@
         <p class="cover-date reveal">Minggu, 24 Januari 2027</p>
         <img class="cover-couple reveal" id="hero-photo" src="assets/couple-blue-gold.png" alt="Ilustrasi pasangan berbusana adat Bugis biru dan emas" fetchpriority="high" width="1086" height="1448">
         <div class="guest-card reveal"><span>Kepada Yth. Bapak / Ibu / Saudara(i)</span><strong id="guest-name">Tamu terkasih</strong><small id="guest-note">Dengan hormat, kami mengundang Anda.</small></div>
-        <a class="button primary reveal" id="open-invitation" href="#mempelai" aria-expanded="false" aria-controls="mempelai acara lokasi keluarga doa galeri hadiah ucapan penutup"><span aria-hidden="true">✉</span> Buka undangan</a>
+        <a class="button primary reveal" id="open-invitation" href="#mempelai" aria-expanded="false" aria-controls="mempelai acara lokasi keluarga turut-mengundang doa galeri hadiah ucapan kehadiran penutup"><span aria-hidden="true">✉</span> Buka undangan</a>
         <p class="cover-apology reveal">Mohon maaf bila penulisan nama & gelar tidak sesuai.</p>
       </div>
     </section>
@@ -81,8 +81,14 @@
         <p class="small-label family-label reveal">HORMAT KAMI YANG MENGUNDANG</p>
         <div class="host-family reveal" id="groom-hosts"></div><span class="family-separator reveal" aria-hidden="true">&</span><div class="host-family reveal" id="bride-hosts"></div>
         <div class="gold-divider reveal" aria-hidden="true"><span>✧</span></div>
-        <span class="small-label reveal">TURUT MENGUNDANG</span>
+      </div>
+    </section>
+    <section class="scene hosts-section" id="turut-mengundang" aria-labelledby="hosts-title">
+      <div class="scene-content">
+        <span class="eyebrow reveal">BERSAMA KELUARGA BESAR</span>
+        <h2 class="reveal" id="hosts-title">Turut <em>mengundang.</em></h2>
         <div class="additional-hosts reveal" id="additional-hosts"></div>
+        <div class="gold-divider reveal" aria-hidden="true"><span>✧</span></div>
         <p class="family-signoff reveal">Kedua mempelai</p>
       </div>
     </section>
@@ -109,14 +115,22 @@
         <span class="eyebrow reveal">UCAPAN & KEHADIRAN</span><h2 class="reveal" id="wishes-title">Titipkan <em>doa baik.</em></h2>
         <p class="invitation-copy reveal">Kehadiran dan doa restu Anda melengkapi kebahagiaan kami. Silakan kirim ucapan atau konfirmasi kehadiran melalui nomor berikut.</p>
         <div class="contact-card reveal"><span class="small-label">KABARKAN KEHADIRAN ANDA</span><strong id="contact-phone">082194905095</strong><button type="button" id="copy-phone" class="button primary">Salin nomor telepon</button><p>Mohon sertakan nama Anda pada pesan.<br>Terima kasih atas doa dan perhatian Anda.</p></div>
-        <form id="attendance-form" class="attendance-form reveal">
-          <h3>Konfirmasi kehadiran</h3>
+        <a class="button outline reveal" href="#kehadiran">Konfirmasi kehadiran</a>
+        <div class="gold-divider reveal" aria-hidden="true"><span>✧</span></div><p class="closing-line reveal">Wassalamu’alaikum<br>Warahmatullahi Wabarakatuh</p>
+      </div>
+    </section>
+    <section class="scene attendance-section" id="kehadiran" aria-labelledby="attendance-title">
+      <div class="scene-content">
+        <span class="eyebrow reveal">SAMPAI BERTEMU DI HARI BAHAGIA</span>
+        <h2 class="reveal" id="attendance-title">Konfirmasi <em>kehadiran.</em></h2>
+        <p class="invitation-copy reveal">Mohon isi nama dan jumlah tamu yang hadir. Kami menantikan kehadiran Anda.</p>
+        <form id="attendance-form" class="attendance-form reveal" aria-labelledby="attendance-title">
           <label for="attendance-name">Nama tamu</label><input id="attendance-name" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Nama Anda" required>
           <label for="attendance-party">Jumlah yang hadir</label><select id="attendance-party" name="party"><option value="1">1 orang</option></select>
           <button type="submit" id="attend-button" class="button primary">Hadir</button>
           <p id="attendance-status" class="attendance-status" role="status" aria-live="polite"></p>
         </form>
-        <div class="gold-divider reveal" aria-hidden="true"><span>✧</span></div><p class="closing-line reveal">Wassalamu’alaikum<br>Warahmatullahi Wabarakatuh</p>
+        <div class="gold-divider reveal" aria-hidden="true"><span>✧</span></div>
       </div>
     </section>
     <footer class="scene closing-section" id="penutup"><div class="scene-content"><span class="eyebrow reveal">DENGAN CINTA & RASA SYUKUR</span><h2 class="reveal">Terima <em>kasih.</em></h2><img class="closing-couple reveal" src="assets/couple-blue-gold.png" alt="Ilustrasi Khaiz dan Ani dalam busana adat Bugis" loading="lazy" width="1086" height="1448"><p class="closing-names reveal"><span data-groom-short>Khaiz</span> <em>&</em> <span data-bride-short>Ani</span></p><p class="closing-line reveal">Kami menantikan kehadiran Anda<br>di hari bahagia kami.</p><small class="footer-date reveal">24 · 01 · <span class="footer-year">2027</span></small></div></footer>
@@ -127,8 +141,10 @@
     <a href="#acara"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 11h16m-11 4h2m2 0h2"/></svg><span>Acara</span></a>
     <a href="#lokasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Lokasi</span></a>
     <a href="#keluarga"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-4a6 6 0 0 1 12 0v4m2-17a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v4"/></svg><span>Keluarga</span></a>
+    <a href="#turut-mengundang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M2 21v-3a6 6 0 0 1 12 0v3m2-7a5 5 0 0 1 6 5v2"/></svg><span>Kerabat</span></a>
     <a href="#hadiah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM3 6h18v4H3zM12 6v15"/><path d="M12 6H8a2.5 2.5 0 1 1 2.5-2.5L12 6Zm0 0h4a2.5 2.5 0 1 0-2.5-2.5L12 6Z"/></svg><span>Hadiah</span></a>
     <a href="#ucapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-1 4 8.5 8.5 0 0 1-7.5 4.5 8.4 8.4 0 0 1-4-1L3 21l2-5.5a8.4 8.4 0 0 1-1-4A8.5 8.5 0 0 1 8.5 4a8.4 8.4 0 0 1 4-1h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>Ucapan</span></a>
+    <a href="#kehadiran"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4m8-4v4M8 13l3 3 5-6"/></svg><span>Hadir</span></a>
   </nav>
   <button id="music-toggle" class="music-toggle" aria-label="Putar musik" aria-pressed="false" hidden>♫</button>
   <dialog id="lightbox"><button class="lightbox-close" aria-label="Tutup foto">×</button><button class="lightbox-prev" aria-label="Foto sebelumnya">‹</button><figure><img id="lightbox-image" alt=""><figcaption id="lightbox-caption"></figcaption></figure><button class="lightbox-next" aria-label="Foto selanjutnya">›</button></dialog>
