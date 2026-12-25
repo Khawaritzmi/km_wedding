@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const c = window.WEDDING;
+  // Both invitation paths load this script from the same site directory.
+  const siteRoot = new URL('.', document.currentScript.src);
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
   // A fresh visit always opens on the cover; the button unlocks the other pages.
@@ -16,7 +18,7 @@
   const validToken = /^[a-f0-9]{32}$/.test(token);
   let toastTimer;
   const safeUrl = (value) => {
-    const u = new URL(value, location.href);
+    const u = new URL(value, siteRoot);
     if (!['http:', 'https:'].includes(u.protocol)) throw new Error('URL tidak valid');
     return u.href;
   };
@@ -275,7 +277,7 @@
     });
   }
 
-  c.bankAccounts.forEach((account, index) => {
+  c.bankAccounts?.forEach((account, index) => {
     const card = make('article', 'bank-card reveal');
     const logo = account.logo
       ? make('img', 'bank-logo')
@@ -307,7 +309,9 @@
     card.append(logo, number, holder, button);
     $('#gift-accounts').append(card);
   });
-  $('#bank-warning').hidden = c.bankAccounts.every((account) => /^\d{6,30}$/.test(account.number));
+  if ($('#bank-warning')) {
+    $('#bank-warning').hidden = c.bankAccounts.every((account) => /^\d{6,30}$/.test(account.number));
+  }
   if (c.music) {
     const audio = new Audio();
     audio.preload = 'none';
@@ -335,7 +339,7 @@
   }
   setText('#contact-phone', c.contact.phone);
   setText('#gift-contact-phone', c.contact.phone);
-  $('#copy-gift-phone').addEventListener('click', async () => {
+  $('#copy-gift-phone')?.addEventListener('click', async () => {
     try {
       notify(
         (await copy(c.contact.phone))
@@ -549,7 +553,7 @@
       attendanceButton.disabled = attendanceEvent.disabled = attendanceParty.disabled = true;
       try {
         if (!validToken) throw new Error('Invalid token');
-        const response = await fetch(`invitations/${token}.json`, {
+        const response = await fetch(new URL(`invitations/${token}.json`, siteRoot), {
           signal: AbortSignal.timeout(10000),
         });
         if (!response.ok) throw new Error('Not found');

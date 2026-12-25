@@ -111,6 +111,9 @@
         padding: 8px 10px;
         font-size: 12px;
       }
+      td button + button {
+        margin: 4px 0 4px 6px;
+      }
       .count {
         margin-left: auto;
         font-size: 12px;
@@ -193,6 +196,10 @@
         </li>
         <li>Ganti nama tamu. Token tetap sama agar tautan yang dibagikan tidak berubah.</li>
         <li>Masukkan alamat situs GitHub Pages, lalu salin tautan per tamu atau ekspor semua tautan.</li>
+        <li>
+          Untuk tamu tertentu, pilih <b>Salin tanpa Hadiah</b>. Tombol <b>Salin tautan</b> dan
+          <b>Ekspor semua tautan</b> tetap menggunakan undangan lengkap.
+        </li>
         <li>Klik <b>Unduh daftar tamu</b>, simpan menggantikan <code>data/guests.csv</code>.</li>
         <li>
           Klik dua kali <code>PERBARUI-TAMU.cmd</code>, lalu unggah ulang folder <code>public</code>.
@@ -319,21 +326,25 @@
           seen.add(g.token);
         }
       }
-      function guestLink(g) {
+      function guestLink(g, withoutGift = false) {
         const url = new URL($('#base-url').value);
         if (!['http:', 'https:'].includes(url.protocol))
           throw Error('Masukkan URL http atau https yang valid.');
         url.search = '';
         url.hash = '';
+        if (withoutGift) {
+          if (!url.pathname.endsWith('/')) url.pathname += '/';
+          url.pathname += 'undangan/';
+        }
         url.searchParams.set('guest', g.token);
         return url.href;
       }
-      async function copyLink(g) {
+      async function copyLink(g, withoutGift = false) {
         try {
-          const link = guestLink(g);
+          const link = guestLink(g, withoutGift);
           try {
             await navigator.clipboard.writeText(link);
-            status('Tautan ' + g.name + ' disalin.');
+            status('Tautan ' + (withoutGift ? 'tanpa Hadiah untuk ' : '') + g.name + ' disalin.');
           } catch {
             window.prompt('Salin tautan ini:', link);
           }
@@ -378,7 +389,10 @@
           const copy = document.createElement('button');
           copy.textContent = 'Salin tautan ↗';
           copy.addEventListener('click', () => copyLink(g));
-          actions.append(copy);
+          const special = document.createElement('button');
+          special.textContent = 'Salin tanpa Hadiah';
+          special.addEventListener('click', () => copyLink(g, true));
+          actions.append(copy, special);
           tr.append(n, nameCell, maxCell, actions);
           $('#rows').append(tr);
         }

@@ -11,9 +11,17 @@ from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 import webbrowser
 
+from special import build_special
+
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 ENDPOINT = "/api/attendance"
+PAGES = {
+    "/": "index.html",
+    "/index.html": "index.html",
+    "/undangan/": "undangan/index.html",
+    "/undangan/index.html": "undangan/index.html",
+}
 
 
 def attendance_settings():
@@ -35,8 +43,8 @@ def attendance_settings():
 
 
 class InvitationHandler(SimpleHTTPRequestHandler):
-    def _index(self, send_body=True):
-        html = (PUBLIC / "index.html").read_text(encoding="utf-8")
+    def _index(self, page, send_body=True):
+        html = (PUBLIC / page).read_text(encoding="utf-8")
         # Only this development server injects the relay. Published files stay static.
         script = '<script>window.WEDDING_PREVIEW_ATTENDANCE_ENDPOINT="/api/attendance";</script>'
         content = html.replace("</head>", script + "\n</head>", 1).encode("utf-8")
@@ -49,14 +57,14 @@ class InvitationHandler(SimpleHTTPRequestHandler):
             self.wfile.write(content)
 
     def do_GET(self):
-        if urlsplit(self.path).path in ["/", "/index.html"]:
-            self._index()
+        if page := PAGES.get(urlsplit(self.path).path):
+            self._index(page)
         else:
             super().do_GET()
 
     def do_HEAD(self):
-        if urlsplit(self.path).path in ["/", "/index.html"]:
-            self._index(False)
+        if page := PAGES.get(urlsplit(self.path).path):
+            self._index(page, False)
         else:
             super().do_HEAD()
 
@@ -162,6 +170,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    build_special()
     handler = partial(InvitationHandler, directory=str(PUBLIC))
     try:
         server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
@@ -170,7 +179,8 @@ if __name__ == "__main__":
             f"Port {args.port} is busy. Stop the old preview, or use: python scripts/preview.py --port 8001"
         )
     address = f"http://localhost:{server.server_port}/"
-    print(f"Invitation: {address}\nGuest editor: open tools/guests.html\nPress Ctrl+C to stop.")
+    print(f"Invitation: {address}\nWithout Gift: {address}undangan/")
+    print("Guest editor: open tools/guests.html\nPress Ctrl+C to stop.")
     webbrowser.open(address)
     try:
         server.serve_forever()

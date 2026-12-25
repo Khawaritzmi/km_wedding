@@ -50,6 +50,7 @@ window.WEDDING = {
       { name: 'Vashajadyah Al Fadillah Ahmad, S.T.' },
     ],
   },
+  // gift:start
   // Simpan nomor sebagai teks agar angka nol di depan tetap tersimpan.
   bankAccounts: [
     { name: 'BRI', number: '155401000942531', holder: 'Mariani', logo: 'assets/bri-logo.svg' },
@@ -60,6 +61,7 @@ window.WEDDING = {
       logo: 'assets/bni-logo.svg',
     },
   ],
+  // gift:end
   heroPhoto: 'assets/couple-watercolor.png',
   frameImage: 'assets/floral-frame-blue.png',
   // Urutan album: tiga potret, dua potret mengapit foto lebar, lalu dua foto lebar.

@@ -38,6 +38,7 @@ def open_invitation(page):
 
 
 def run():
+    build.build_special()
     # Validate the owner's current data separately from the editable demo records.
     if build.DATA.exists():
         for guest in build.read_guests():
@@ -196,7 +197,32 @@ def run():
                 json={"name": guests[0]["name"], "max_party": guests[0]["max_party"]}
             ),
         )
+        normal_scenes = page.locator(".scene").evaluate_all("els => els.map(el => el.id)")
+        for prefix in ["", "/wedding"]:
+            special_url = f"{base}{prefix}/undangan/?guest={token}"
+            page.goto(special_url + "#hadiah")
+            expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
+            open_invitation(page)
+            expect(page.locator('#hadiah, a[href="#hadiah"], .bank-card')).to_have_count(0)
+            assert "hadiah" not in page.locator("#open-invitation").get_attribute("aria-controls")
+            assert page.evaluate("!('bankAccounts' in window.WEDDING)")
+            assert page.locator(".scene").evaluate_all("els => els.map(el => el.id)") == [
+                scene for scene in normal_scenes if scene != "hadiah"
+            ]
+            expect(page.locator("#galeri + #ucapan")).to_be_visible()
+            expect(page.locator("#gallery img")).to_have_count(8)
+            expect(page.locator("#attendance-name")).to_have_value(guests[0]["name"])
+            expect(page.locator("#attendance-party option")).to_have_count(2)
+            page.locator('.invitation-nav a[href="#ucapan"]').click()
+            expect(page).to_have_url(special_url + "#ucapan")
+            page.go_back()
+            expect(page).to_have_url(special_url + "#mempelai")
+            page.reload()
+            expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
+            expect(page.locator("#hadiah")).to_have_count(0)
+        print("PASS: special invitations keep guest and navigation without gift data")
         page.goto(f"{base}/?guest={token}")
+        expect(page.locator("#hadiah")).to_have_count(1)
         expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
         assert guests[1]["name"] not in page.locator("body").inner_text()
         expect(page.locator("#contact-phone")).to_have_text("082194905095")
@@ -576,6 +602,10 @@ def run():
         assert len(exported) == 800 and exported[-1]["name"] == 'Bapak Ahmad, Ibu "Sari"'
         assert exported[-1]["token"] == guests[-1]["token"]
         editor.locator("#base-url").fill("https://example.github.io/wedding/")
+        for label, path in [("Salin tanpa Hadiah", "undangan/"), ("Salin tautan", "")]:
+            editor.get_by_role("button", name=label).click()
+            expected = f"https://example.github.io/wedding/{path}?guest={guests[-1]['token']}"
+            editor.wait_for_function("async url => (await navigator.clipboard.readText()) === url", arg=expected)
         with editor.expect_download() as event:
             editor.locator("#export-links").click()
         with Path(event.value.path()).open(encoding="utf-8-sig", newline="") as f:

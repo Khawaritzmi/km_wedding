@@ -21,6 +21,7 @@ class QuietHandler(preview.InvitationHandler):
 class PreviewTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        preview.build_special()
         cls.server = ThreadingHTTPServer(
             ("127.0.0.1", 0), partial(QuietHandler, directory=str(preview.PUBLIC))
         )
@@ -48,13 +49,14 @@ class PreviewTests(unittest.TestCase):
             return response.code, json.load(response)
 
     def test_index_injects_preview_endpoint_only(self):
-        with urlopen(self.base + "/?guest=example") as response:
-            html = response.read().decode()
-        self.assertIn('window.WEDDING_PREVIEW_ATTENDANCE_ENDPOINT="/api/attendance"', html)
-        self.assertNotIn(
-            "WEDDING_PREVIEW_ATTENDANCE_ENDPOINT",
-            (preview.PUBLIC / "index.html").read_text(encoding="utf-8"),
-        )
+        for path, file in preview.PAGES.items():
+            with urlopen(self.base + path + "?guest=example") as response:
+                html = response.read().decode()
+            self.assertIn('window.WEDDING_PREVIEW_ATTENDANCE_ENDPOINT="/api/attendance"', html)
+            self.assertNotIn(
+                "WEDDING_PREVIEW_ATTENDANCE_ENDPOINT",
+                (preview.PUBLIC / file).read_text(encoding="utf-8"),
+            )
 
     def test_relay_uses_activated_form_and_strips_unapproved_fields(self):
         payload = {

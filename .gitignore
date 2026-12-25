@@ -2,6 +2,7 @@ __pycache__/
 .venv/
 .tools/
 test-results/
+public/undangan/
 data/guests.csv
 data/guests-seed.sql
 data/*.xlsx

@@ -7,6 +7,8 @@ import re
 import secrets
 from pathlib import Path
 
+from special import build_special
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "guests.csv"
 
@@ -46,6 +48,7 @@ def read_guests():
 
 def build():
     rows = read_guests()  # Validate everything before writing.
+    build_special()
     target = ROOT / "public" / "invitations"
     target.mkdir(exist_ok=True)
     # Update changed guests first. A failed write must not erase the existing list.
