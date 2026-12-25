@@ -2,15 +2,15 @@
 
 Undangan publik: **https://kmweddinginvitation.site/**. Gunakan alamat ini pada editor tamu saat membuat tautan personal. Pengaturan FormSubmit menggunakan domain publik yang sama.
 
-## Tautan khusus tanpa Wedding Gift
+## Tautan khusus resepsi UNHAS
 
 Gunakan **https://kmweddinginvitation.site/** sebagai alamat dasar di `tools/guests.html` untuk kedua versi.
 
 - **Salin tautan** dan **Ekspor semua tautan** tetap menghasilkan undangan lengkap. Tautan lama tetap berlaku.
-- Untuk tamu tertentu saja, klik **Salin tanpa Hadiah** di baris namanya. Tautan berbentuk `https://kmweddinginvitation.site/undangan/?guest=TOKEN`. Nama, batas tamu, dan konfirmasi kehadiran memakai data yang sama. Tidak perlu mengubah CSV atau membangun ulang daftar untuk memilih versi.
-- Pratinjau umum tersedia di **https://kmweddinginvitation.site/undangan/**. Versi ini tidak memuat halaman Hadiah, menu Hadiah, atau data rekening. Navigasi tetap di versi yang sama. Alamat utama tetap publik dan bisa dibuka langsung oleh siapa pun.
+- Untuk tamu tertentu saja, klik **Salin khusus** di baris namanya. Tautan berbentuk `https://kmweddinginvitation.site/undangan/?guest=TOKEN`. Nama dan batas tamu memakai data yang sama. Tidak perlu mengubah CSV atau membangun ulang daftar untuk memilih versi.
+- Pratinjau umum tersedia di **https://kmweddinginvitation.site/undangan/**. Versi ini hanya mengundang tamu ke resepsi UNHAS, tanpa Akad, Galeri, Hadiah, atau data rekening. Kalender dan konfirmasi kehadiran hanya memuat resepsi UNHAS. Navigasi tetap di versi yang sama. Alamat utama tetap publik dan bisa dibuka langsung oleh siapa pun.
 
-Perbarui konten seperti biasa di `public/config.js` atau `public/index.html`. Pertahankan penanda `gift:start` dan `gift:end` di sekitar bagian khusus Hadiah. GitHub Actions, `BUKA-UNDANGAN.cmd`, dan `PERBARUI-TAMU.cmd` otomatis membuat versi kedua. Jika mengunggah folder secara manual, jalankan `python scripts/special.py` lebih dahulu. Folder hasil `public/undangan/` dibuat ulang secara otomatis.
+Perbarui konten seperti biasa di `public/config.js` atau `public/index.html`. Pertahankan penanda `full:start` dan `full:end` di sekitar bagian yang hanya muncul di undangan lengkap. GitHub Actions, `BUKA-UNDANGAN.cmd`, dan `PERBARUI-TAMU.cmd` otomatis membuat versi kedua. Jika mengunggah folder secara manual, jalankan `python scripts/special.py` lebih dahulu. Folder hasil `public/undangan/` dibuat ulang secara otomatis.
 
 Situs undangan berbahasa Indonesia, responsif, tanpa Node.js atau framework. Nama lengkap mempelai sudah dipasang:
 

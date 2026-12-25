@@ -15,6 +15,7 @@ window.WEDDING = {
   endDate: '2027-01-24T14:00:00+08:00',
   timeZone: 'Asia/Makassar',
   timeZoneLabel: 'WITA',
+  // full:start
   akad: {
     date: '2027-01-23T10:30:00+08:00',
     title: 'Akad & Resepsi 1',
@@ -22,6 +23,7 @@ window.WEDDING = {
     address: 'Kel. Bulukunyi, Kec. Pol-Sel, Kab. Takalar',
     mapUrl: 'https://maps.app.goo.gl/cVMYmxBu4Debt2Rf8?g_st=ac',
   },
+  // full:end
   events: [
     {
       title: 'Resepsi 2',
@@ -50,7 +52,7 @@ window.WEDDING = {
       { name: 'Vashajadyah Al Fadillah Ahmad, S.T.' },
     ],
   },
-  // gift:start
+  // full:start
   // Simpan nomor sebagai teks agar angka nol di depan tetap tersimpan.
   bankAccounts: [
     { name: 'BRI', number: '155401000942531', holder: 'Mariani', logo: 'assets/bri-logo.svg' },
@@ -61,9 +63,10 @@ window.WEDDING = {
       logo: 'assets/bni-logo.svg',
     },
   ],
-  // gift:end
+  // full:end
   heroPhoto: 'assets/couple-watercolor.png',
   frameImage: 'assets/floral-frame-blue.png',
+  // full:start
   // Urutan album: tiga potret, dua potret mengapit foto lebar, lalu dua foto lebar.
   gallery: [
     {
@@ -105,6 +108,7 @@ window.WEDDING = {
     },
   ],
   photosAreSamples: false,
+  // full:end
   // Musik mulai saat undangan dibuka. Kosongkan untuk menonaktifkan.
   music: 'assets/music/Sparkle_-_Your_Name_AMV_(mp3.pm).mp3',
   contact: { phone: '082194905095' },

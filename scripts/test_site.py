@@ -203,14 +203,20 @@ def run():
             page.goto(special_url + "#hadiah")
             expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
             open_invitation(page)
-            expect(page.locator('#hadiah, a[href="#hadiah"], .bank-card')).to_have_count(0)
-            assert "hadiah" not in page.locator("#open-invitation").get_attribute("aria-controls")
-            assert page.evaluate("!('bankAccounts' in window.WEDDING)")
+            omitted = {"akad", "galeri", "hadiah"}
+            for section in omitted:
+                expect(page.locator(f'#{section}, a[href="#{section}"]')).to_have_count(0)
+                assert section not in page.locator("#open-invitation").get_attribute("aria-controls")
+            assert page.evaluate("['bankAccounts','akad','gallery'].every(k=>!(k in window.WEDDING))")
             assert page.locator(".scene").evaluate_all("els => els.map(el => el.id)") == [
-                scene for scene in normal_scenes if scene != "hadiah"
+                scene for scene in normal_scenes if scene not in omitted
             ]
-            expect(page.locator("#galeri + #ucapan")).to_be_visible()
-            expect(page.locator("#gallery img")).to_have_count(8)
+            expect(page.locator("#doa + #ucapan")).to_be_visible()
+            expect(page.locator("#lightbox, #gallery, .bank-card")).to_have_count(0)
+            expect(page.locator("#mempelai + #acara h3")).to_have_text("Resepsi")
+            expect(page.locator("#attendance-event option")).to_have_count(1)
+            expect(page.locator("#attendance-event")).to_have_value("unhas")
+            assert "akad" not in page.locator("body").inner_text().lower()
             expect(page.locator("#attendance-name")).to_have_value(guests[0]["name"])
             expect(page.locator("#attendance-party option")).to_have_count(2)
             page.locator('.invitation-nav a[href="#ucapan"]').click()
@@ -220,7 +226,22 @@ def run():
             page.reload()
             expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
             expect(page.locator("#hadiah")).to_have_count(0)
-        print("PASS: special invitations keep guest and navigation without gift data")
+        open_invitation(page)
+        with page.expect_download() as reception:
+            page.locator("#calendar-button").click()
+        calendar = Path(reception.value.path()).read_text(encoding="utf-8")
+        assert "DTSTART:20270124T030000Z" in calendar and "Takalar" not in calendar
+        endpoint = "https://formsubmit.co/ajax/**"
+        with page.expect_request(endpoint) as request:
+            page.route(endpoint, lambda route: route.abort("failed"))
+            page.locator("#attend-button").click()
+        assert request.value.post_data_json["Acara"] == "UNHAS - Resepsi"
+        whatsapp = page.locator("#attendance-whatsapp")
+        expect(whatsapp).to_be_visible()
+        message = parse_qs(urlparse(whatsapp.get_attribute("href")).query)["text"][0]
+        assert "UNHAS" in message and "Takalar" not in message
+        page.unroute(endpoint)
+        print("PASS: special invitation, calendar and RSVP show only the reception")
         page.goto(f"{base}/?guest={token}")
         expect(page.locator("#hadiah")).to_have_count(1)
         expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
@@ -602,7 +623,7 @@ def run():
         assert len(exported) == 800 and exported[-1]["name"] == 'Bapak Ahmad, Ibu "Sari"'
         assert exported[-1]["token"] == guests[-1]["token"]
         editor.locator("#base-url").fill("https://example.github.io/wedding/")
-        for label, path in [("Salin tanpa Hadiah", "undangan/"), ("Salin tautan", "")]:
+        for label, path in [("Salin khusus", "undangan/"), ("Salin tautan", "")]:
             editor.get_by_role("button", name=label).click()
             expected = f"https://example.github.io/wedding/{path}?guest={guests[-1]['token']}"
             editor.wait_for_function("async url => (await navigator.clipboard.readText()) === url", arg=expected)

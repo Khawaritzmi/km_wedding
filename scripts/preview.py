@@ -179,7 +179,7 @@ if __name__ == "__main__":
             f"Port {args.port} is busy. Stop the old preview, or use: python scripts/preview.py --port 8001"
         )
     address = f"http://localhost:{server.server_port}/"
-    print(f"Invitation: {address}\nWithout Gift: {address}undangan/")
+    print(f"Invitation: {address}\nReception only: {address}undangan/")
     print("Guest editor: open tools/guests.html\nPress Ctrl+C to stop.")
     webbrowser.open(address)
     try:

@@ -94,9 +94,6 @@
   $('#hero-photo').alt =
     `Ilustrasi ${c.couple.groomShort} dan ${c.couple.brideShort} dengan busana adat Bugis biru dan emas`;
   imageFallback($('#hero-photo'));
-  $('#gallery-note').textContent = c.photosAreSamples
-    ? 'Foto inspirasi · akan diganti dengan foto kami.'
-    : 'Kenangan yang akan selalu kami simpan.';
   for (const side of ['groom', 'bride']) {
     c.families[side].forEach((name) => $(`#${side}-hosts`).append(make('p', '', name)));
   }
@@ -213,7 +210,7 @@
     setInterval(tick, 1000);
   }
   // Share the schedule between the invitation, email and WhatsApp.
-  const takalar = {
+  const takalar = c.akad && {
     ...c.akad,
     location: 'Takalar',
     time:
@@ -228,11 +225,14 @@
       ' – selesai',
   };
   const unhas = { ...c.events[0], location: 'UNHAS', date: c.date, endDate: c.endDate };
-  renderEvent($('#akad'), takalar, true);
+  if (takalar) renderEvent($('#akad'), takalar, true);
   renderEvent($('#acara'), unhas, false);
   const lightbox = $('#lightbox');
-  initGallery();
+  if (lightbox) initGallery();
   function initGallery() {
+    $('#gallery-note').textContent = c.photosAreSamples
+      ? 'Foto inspirasi · akan diganti dengan foto kami.'
+      : 'Kenangan yang akan selalu kami simpan.';
     let galleryIndex = 0;
     $('.invitation-nav a[href="#galeri"]').hidden = !c.gallery.length;
     $('#galeri').hidden = !c.gallery.length;
@@ -368,8 +368,15 @@
       attendanceParty = $('#attendance-party');
     const attendanceEvent = $('#attendance-event');
 
-    const attendanceChoices = { takalar: [takalar], unhas: [unhas], both: [takalar, unhas] };
-    for (const item of [takalar, unhas]) {
+    const attendanceChoices = { unhas: [unhas] };
+    if (takalar) {
+      attendanceChoices.takalar = [takalar];
+      attendanceChoices.both = [takalar, unhas];
+    } else {
+      // The reception is the only option, so no placeholder or extra selection is needed.
+      attendanceEvent.replaceChildren();
+    }
+    for (const item of [takalar, unhas].filter(Boolean)) {
       const date = new Date(item.date).toLocaleDateString('id-ID', {
         timeZone: c.timeZone,
         day: 'numeric',
@@ -378,7 +385,7 @@
       });
       attendanceEvent.add(new Option(item.location + ' · ' + date, item.location.toLowerCase()));
     }
-    attendanceEvent.add(new Option('Keduanya · Takalar & UNHAS', 'both'));
+    if (takalar) attendanceEvent.add(new Option('Keduanya · Takalar & UNHAS', 'both'));
     const attendanceButton = $('#attend-button'),
       attendanceStatus = $('#attendance-status');
     let partyLimit = 10,
@@ -407,7 +414,9 @@
         /* Storage is optional. */
       }
       // Confirmations saved before venue selection were for UNHAS only.
-      const savedEvent = receipt?.event || 'unhas';
+      let savedEvent = receipt?.event || 'unhas';
+      if (!takalar && savedEvent === 'both') savedEvent = 'unhas';
+      if (!attendanceChoices[savedEvent]) receipt = null;
       if (
         restoreSavedParty &&
         receipt?.originalName === attendanceName.value &&
@@ -697,7 +706,7 @@
       if (
         document.documentElement.dataset.invitation !== 'open' ||
         event.ctrlKey ||
-        lightbox.open ||
+        lightbox?.open ||
         Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
         !event.deltaY ||
         event.target.closest('input, textarea, select, [contenteditable="true"]')
@@ -737,7 +746,7 @@
       if (
         document.documentElement.dataset.invitation !== 'open' ||
         event.touches.length !== 1 ||
-        lightbox.open ||
+        lightbox?.open ||
         event.target.closest('input, textarea, select, [contenteditable="true"]')
       )
         return;

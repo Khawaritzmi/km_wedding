@@ -197,7 +197,8 @@
         <li>Ganti nama tamu. Token tetap sama agar tautan yang dibagikan tidak berubah.</li>
         <li>Masukkan alamat situs GitHub Pages, lalu salin tautan per tamu atau ekspor semua tautan.</li>
         <li>
-          Untuk tamu tertentu, pilih <b>Salin tanpa Hadiah</b>. Tombol <b>Salin tautan</b> dan
+          Pilih <b>Salin khusus</b> untuk resepsi UNHAS saja, tanpa Akad, Galeri, dan Hadiah.
+          Tombol <b>Salin tautan</b> dan
           <b>Ekspor semua tautan</b> tetap menggunakan undangan lengkap.
         </li>
         <li>Klik <b>Unduh daftar tamu</b>, simpan menggantikan <code>data/guests.csv</code>.</li>
@@ -326,25 +327,25 @@
           seen.add(g.token);
         }
       }
-      function guestLink(g, withoutGift = false) {
+      function guestLink(g, receptionOnly = false) {
         const url = new URL($('#base-url').value);
         if (!['http:', 'https:'].includes(url.protocol))
           throw Error('Masukkan URL http atau https yang valid.');
         url.search = '';
         url.hash = '';
-        if (withoutGift) {
+        if (receptionOnly) {
           if (!url.pathname.endsWith('/')) url.pathname += '/';
           url.pathname += 'undangan/';
         }
         url.searchParams.set('guest', g.token);
         return url.href;
       }
-      async function copyLink(g, withoutGift = false) {
+      async function copyLink(g, receptionOnly = false) {
         try {
-          const link = guestLink(g, withoutGift);
+          const link = guestLink(g, receptionOnly);
           try {
             await navigator.clipboard.writeText(link);
-            status('Tautan ' + (withoutGift ? 'tanpa Hadiah untuk ' : '') + g.name + ' disalin.');
+            status('Tautan ' + (receptionOnly ? 'khusus resepsi UNHAS untuk ' : '') + g.name + ' disalin.');
           } catch {
             window.prompt('Salin tautan ini:', link);
           }
@@ -390,7 +391,8 @@
           copy.textContent = 'Salin tautan ↗';
           copy.addEventListener('click', () => copyLink(g));
           const special = document.createElement('button');
-          special.textContent = 'Salin tanpa Hadiah';
+          special.textContent = 'Salin khusus';
+          special.title = 'Resepsi UNHAS saja, tanpa Akad, Galeri, dan Hadiah';
           special.addEventListener('click', () => copyLink(g, true));
           actions.append(copy, special);
           tr.append(n, nameCell, maxCell, actions);

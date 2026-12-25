@@ -18,7 +18,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build invitation without Wedding Gift
+      - name: Build reception-only invitation
         run: python3 scripts/special.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
