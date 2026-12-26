@@ -203,6 +203,7 @@ def run():
             page.goto(special_url + "#hadiah")
             expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
             open_invitation(page)
+            expect(page.locator('.credit[lang="ja"]')).to_have_text("カイズより、愛を込めて。")
             omitted = {"akad", "galeri", "hadiah"}
             for section in omitted:
                 expect(page.locator(f'#{section}, a[href="#{section}"]')).to_have_count(0)

@@ -13,6 +13,10 @@ def build_special():
     config = re.sub(r"// full:start.*?// full:end", "", config, flags=re.S)
     html = html.replace("akad dan resepsi", "resepsi")
     html = html.replace("Pilih acara dan jumlah tamu", "Pilih jumlah tamu")
+    html = html.replace(
+        '<p class="credit reveal">dibuat dengan penuh cinta oleh Khaiz</p>',
+        '<p class="credit reveal" lang="ja">カイズより、愛を込めて。</p>',
+    )
     for section in ("akad", "galeri", "hadiah"):
         html = re.sub(r'(aria-controls="[^"]*)\s+' + section + r'\b', r"\1", html)
     config = config.replace("'Resepsi 2'", "'Resepsi'")
