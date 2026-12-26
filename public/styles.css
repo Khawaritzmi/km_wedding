@@ -1688,3 +1688,122 @@ dialog button {
     transform: translateY(-3px);
   }
 }
+
+/* The reception invitation places the contact details and RSVP in one frame. */
+.scene.combined {
+  --gap: clamp(5px, 2.5svh - 13px, 12px);
+  padding-block: max(7svh, 54px, env(safe-area-inset-top))
+    max(14svh, calc(102px + env(safe-area-inset-bottom)));
+}
+.combined .scene-frame {
+  z-index: 1;
+}
+@media (min-width: 901px) {
+  .combined .frame-bl,
+  .combined .frame-br {
+    width: 64%;
+  }
+  .combined .frame-br {
+    left: auto;
+  }
+}
+.scene.combined .scene-content > .eyebrow {
+  font-size: clamp(10px, 1.35svh, 12px);
+  margin-bottom: 2px;
+  letter-spacing: 1.2px;
+}
+.scene.combined h2 {
+  font-size: clamp(29px, 4svh, 40px);
+  letter-spacing: -0.8px;
+}
+.scene.combined .invitation-copy,
+.combined .contact-card p {
+  font-size: clamp(13px, 1.7svh, 15px);
+  line-height: 1.4;
+  margin: var(--gap) auto;
+}
+.combined .contact-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 10px;
+  margin: var(--gap) auto;
+  padding: var(--gap) 0;
+}
+.scene.combined .contact-card .small-label {
+  width: 100%;
+  font-size: 11px;
+}
+.combined .contact-card strong {
+  font-size: clamp(17px, 4.8vw, 20px);
+  letter-spacing: 0.6px;
+  margin: 0;
+}
+.combined .contact-card p {
+  width: 100%;
+  margin: 0;
+}
+.scene.combined .button {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.scene.combined #copy-phone {
+  padding-inline: 8px;
+}
+.combined .attendance-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.combined .attendance-form > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+}
+.combined .attendance-form label {
+  line-height: 1.35;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+.combined .attendance-form :is(input, select) {
+  min-height: 44px;
+  padding-block: 6px;
+  line-height: 1.25;
+}
+.combined .attendance-form :is(input, select) + label,
+.combined .attendance-form :is(.attendance-status, #attendance-whatsapp) {
+  margin-top: var(--gap);
+}
+.combined #attendance-party {
+  grid-column: 1;
+}
+.combined #attend-button {
+  grid-column: 2;
+}
+.combined .attendance-status {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.combined #attendance-whatsapp {
+  width: fit-content;
+  justify-self: center;
+}
+@media (max-height: 850px) {
+  .scene.combined:has(.attendance-status:not(:empty)) {
+    --gap: 4px;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+}
+.scene.combined .gold-divider {
+  margin: var(--gap) auto;
+  font-size: 16px;
+}
+.scene.combined .closing-line {
+  font-size: clamp(18px, 2.4svh, 24px);
+  line-height: 1.15;
+}

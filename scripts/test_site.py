@@ -204,7 +204,7 @@ def run():
             expect(page.locator("#guest-name")).to_have_text(guests[0]["name"])
             open_invitation(page)
             expect(page.locator('.credit[lang="ja"]')).to_have_text("カイズより、愛を込めて。")
-            omitted = {"akad", "galeri", "hadiah"}
+            omitted = {"akad", "galeri", "hadiah", "kehadiran"}
             for section in omitted:
                 expect(page.locator(f'#{section}, a[href="#{section}"]')).to_have_count(0)
                 assert section not in page.locator("#open-invitation").get_attribute("aria-controls")
@@ -212,7 +212,10 @@ def run():
             assert page.locator(".scene").evaluate_all("els => els.map(el => el.id)") == [
                 scene for scene in normal_scenes if scene not in omitted
             ]
-            expect(page.locator("#doa + #ucapan")).to_be_visible()
+            expect(page.locator("#doa + #ucapan + #penutup")).to_be_visible()
+            expect(page.locator('.invitation-nav a[href="#ucapan"]')).to_have_text("Ucapan & Hadir")
+            expect(page.locator("#ucapan #contact-phone")).to_have_text("082194905095")
+            expect(page.locator("#ucapan #attendance-form")).to_be_visible()
             expect(page.locator("#lightbox, #gallery, .bank-card")).to_have_count(0)
             expect(page.locator("#mempelai + #acara h3")).to_have_text("Resepsi")
             expect(page.locator("#attendance-event option")).to_have_count(1)
@@ -222,6 +225,8 @@ def run():
             expect(page.locator("#attendance-party option")).to_have_count(2)
             page.locator('.invitation-nav a[href="#ucapan"]').click()
             expect(page).to_have_url(special_url + "#ucapan")
+            page.locator("#copy-phone").click()
+            assert page.evaluate("navigator.clipboard.readText()") == "082194905095"
             page.go_back()
             expect(page).to_have_url(special_url + "#mempelai")
             page.reload()
@@ -481,6 +486,19 @@ def run():
                 expect(mobile.locator(f'.invitation-nav a[href="#{section}"]')).to_have_attribute(
                     "aria-current", "location"
                 )
+        # The special link has one contact and attendance scene above the fixed navigation.
+        mobile.goto(base + "/undangan/")
+        mobile.evaluate("document.fonts.ready")
+        open_invitation(mobile)
+        mobile.locator('.invitation-nav a[href="#ucapan"]').click()
+        for width, height in [(360, 780), (390, 844), (430, 932)]:
+            mobile.set_viewport_size({"width": width, "height": height})
+            mobile.locator("#ucapan").evaluate("el => el.scrollIntoView({behavior:'instant'})")
+            assert mobile.locator("#ucapan").bounding_box()["height"] <= height + 1
+            expect(mobile.locator("#copy-phone")).to_be_in_viewport(ratio=1)
+            expect(mobile.locator("#attend-button")).to_be_in_viewport(ratio=1)
+            closing = mobile.locator("#ucapan .closing-line").bounding_box()
+            assert closing["y"] + closing["height"] < mobile.locator(".invitation-nav").bounding_box()["y"]
         # Browser viewport changes and rotation must reflow without a reload.
         mobile.goto(base)
         mobile.set_viewport_size({"width": 360, "height": 700})
